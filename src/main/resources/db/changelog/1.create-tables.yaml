@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: '0001'
+      author: chinhbach
+      changes:
+        - sql: |
+            CREATE TABLE IF NOT EXISTS users (
+              id UUID PRIMARY KEY,
+              username VARCHAR(255),
+              password VARCHAR(255),
+              email VARCHAR(255),
+              role VARCHAR(50),
+              sex VARCHAR(10),
+              phone_number VARCHAR(20),
+              first_name VARCHAR(100),
+              last_name VARCHAR(100),
+              created_at TIMESTAMP
+            );
