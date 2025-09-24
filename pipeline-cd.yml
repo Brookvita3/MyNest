@@ -1,0 +1,29 @@
+# azure-pipelines-cd.yml
+trigger: none   # <-- no auto trigger, deployment is controlled
+
+resources:
+  pipelines:
+    - pipeline: ciPipeline        # alias for the CI pipeline
+      source: your-CI-pipeline    # <-- replace with the name of your CI pipeline
+      trigger: true               # deploy automatically after CI succeeds
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+# 1. Download the artifact produced by CI
+- task: DownloadPipelineArtifact@2
+  inputs:
+    buildType: 'specific'
+    project: '$(System.TeamProject)'
+    pipeline: your-CI-pipeline-id-or-name  # the CI pipeline
+    artifact: 'drop'
+    path: '$(Pipeline.Workspace)/drop'
+
+# 2. Deploy to Azure Web App
+- task: AzureWebApp@1
+  inputs:
+    azureSubscription: '<your-service-connection-name>'
+    appName: '<your-web-app-name>'
+    appType: webAppLinux
+    package: '$(Pipeline.Workspace)/drop/*.jar'
