@@ -1,0 +1,87 @@
+package software.project.apartment.service.landlord;
+
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import software.project.apartment.dto.room.RoomWithRenterDTO;
+import software.project.apartment.entity.Contract;
+import software.project.apartment.entity.Room;
+import software.project.apartment.repository.RoomRepository;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class LandlordService {
+    private final RoomRepository roomRepository;
+
+    public List<RoomWithRenterDTO> getRoomsWithFilter(RoomFilter filter) {
+        Specification<Room> spec = Specification.unrestricted();
+
+        if (filter.getStatus() != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), filter.getStatus()));
+        }
+
+        if (filter.getMinArea() != null) {
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("area"), filter.getMinArea()));
+        }
+
+        if (filter.getMaxArea() != null) {
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("area"), filter.getMaxArea()));
+        }
+
+        if (filter.getType() != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("type"), filter.getType()));
+        }
+
+        if (filter.getMinPrice() != null) {
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("price"), filter.getMinPrice()));
+        }
+
+        if (filter.getMaxPrice() != null) {
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("price"), filter.getMaxPrice()));
+        }
+
+        if (filter.getDateExp() != null) {
+            spec = spec.and((root, query, cb) -> {
+                Join<Room, Contract> contract = root.join("contract", JoinType.LEFT);
+                return cb.greaterThanOrEqualTo(contract.get("endDate"), filter.getDateExp());
+            });
+        }
+
+        List<Room> rooms = roomRepository.findAll(spec);
+
+        return rooms.stream()
+                .map(this::mapToRoomWithRenterDTO)
+                .collect(Collectors.toList());
+    }
+
+    private RoomWithRenterDTO mapToRoomWithRenterDTO(Room room) {
+        var contract = room.getContract();
+        String renterFullName = null;
+        Instant dateExp = null;
+        if (contract != null) {
+            var user = contract.getUser();
+            if (user != null) {
+                renterFullName = user.getFirstName() + " " + user.getLastName();
+            }
+            dateExp = contract.getEndDate();
+        }
+
+        return RoomWithRenterDTO.builder()
+                .id(room.getId())
+                .floor(room.getFloor())
+                .area(room.getArea())
+                .status(room.getStatus())
+                .type(room.getType())
+                .price(room.getPrice())
+                .dateExp(dateExp)
+                .renterFullName(renterFullName)
+                .build();
+    }
+
+}

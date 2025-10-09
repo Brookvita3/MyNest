@@ -22,6 +22,7 @@ public class User {
 
     private String username;
     private String password;
+    private String citizenId;
     private String email;
 
     @Enumerated(EnumType.STRING)
