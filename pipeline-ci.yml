@@ -1,3 +1,9 @@
+# Run this pipeline only for the main branch
+trigger:
+  branches:
+    include:
+      - main
+
 variables:
   - group: be-repo-config       # Non-secret variables
   - group: be-repo-credentials  # Secret variables
