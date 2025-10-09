@@ -1,16 +1,29 @@
-# Maven
-# Build your Java project and run tests with Apache Maven.
-# Add steps that analyze code, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/languages/java
-
+# Run this pipeline only for the main branch
 trigger:
-- main
+  branches:
+    include:
+      - main
+
+variables:
+  - group: be-repo-config       # Non-secret variables
+  - group: be-repo-credentials  # Secret variables
 
 pool:
-  vmImage: ubuntu-latest
+  name: Default
 
 steps:
-- task: Maven@3
+# 1. Check variables (Unchanged)
+- bash: |
+    echo "DOC_URL: $(DOC_URL)"
+    echo "Expire Access Time: $(EXPIRE_ACCESS_TIME)"
+    echo "Secret Key length: ${#SECRET_KEY}"
+  displayName: "Check Variables"
+  env:
+    EXPIRE_ACCESS_TIME: $(EXPIRE_ACCESS_TIME)
+    SECRET_KEY: $(SECRET_KEY)
+
+# 2. Build your Spring Boot app with Maven (Unchanged)
+- task: Maven@4
   inputs:
     mavenPomFile: 'pom.xml'
     mavenOptions: '-Xmx3072m'
@@ -19,17 +32,74 @@ steps:
     jdkArchitectureOption: 'x64'
     publishJUnitResults: true
     testResultsFiles: '**/surefire-reports/TEST-*.xml'
-    goals: 'package'
+    goals: 'clean package'
 
-# 1. Check the target directory
-- script: | 
-    ls $(Build.SourcesDirectory) displayName: View the sources after build
+# 3. Isolate the final executable JAR
+- task: CopyFiles@2
+  displayName: 'Isolate executable JAR'
+  inputs:
+    SourceFolder: '$(System.DefaultWorkingDirectory)/target'
+    Contents: |
+      *.jar
+      !*.original
+    # Stage the JAR in a clean directory
+    TargetFolder: '$(Build.ArtifactStagingDirectory)'
+    flattenFolders: true
 
-# 2. Publish the build output (artifact)
+# 4. *** NEW: Rename the JAR for consistency ***
+# This makes the deployment predictable.
+- bash: |
+    mv $(Build.ArtifactStagingDirectory)/*.jar $(Build.ArtifactStagingDirectory)/app.jar
+  displayName: 'Rename JAR to app.jar'
+
+# 5. *** REVISED: Deploy using the modern task with an explicit startup command ***
+# This is the most important fix. We are now telling App Service exactly how to run the JAR.
+- task: AzureWebApp@1
+  inputs:
+    azureSubscription: 'Danh_Azure'
+    appType: 'webAppLinux'
+    appName: 'pipelinetest-mini-apartment-app'
+    resourceGroupName: 'pipelinetest-mini-apartment-app'
+    package: '$(Build.ArtifactStagingDirectory)/app.jar'
+    runtimeStack: 'JAVA|21-java21'
+
+# Build Docker image with build args
+- task: Docker@2
+  inputs:
+    containerRegistry: 'dockercontainer-mini-apartment'
+    repository: 'danhcoder23072004/test-mini-apartment'
+    command: 'build'
+    Dockerfile: '**/Dockerfile'
+    buildContext: .
+    tags: |
+      latest
+      $(Build.SourceBranchName)-$(Build.BuildId)
+    arguments: >
+      --build-arg VERSION=$(Build.BuildId)
+      --build-arg DB_URL=$(DB_URL)
+      --build-arg DB_USER=$(DB_USER)
+      --build-arg DB_PASS=$(DB_PASS)
+      --build-arg DOC_URL=$(DOC_URL)
+      --build-arg SECRET_KEY=$(SECRET_KEY)
+      --build-arg EXPIRE_ACCESS_TIME=$(EXPIRE_ACCESS_TIME)
+      --build-arg EXPIRE_REFRESH_TIME=$(EXPIRE_REFRESH_TIME)
+      --build-arg REDIS_URL=$(REDIS_URL)
+      --build-arg REDIS_TIMEOUT=$(REDIS_TIMEOUT)
+
+# Push Docker image after build
+- task: Docker@2
+  inputs:
+    containerRegistry: 'dockercontainer-mini-apartment'
+    repository: 'danhcoder23072004/test-mini-apartment'
+    command: 'push'
+    tags: |
+      latest
+      $(Build.SourceBranchName)-$(Build.BuildId)
+
+# 6. *** REVISED: Publish the clean, final artifact ***
+# This is good practice and ensures the published artifact matches what was deployed.
 - task: PublishBuildArtifacts@1
   inputs:
-    PathtoPublish: '$(Build.SourcesDirectory)/target'
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
     ArtifactName: 'drop'
     publishLocation: 'Container'
-
-
