@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: '0002'
+      author: chinhbach
+      changes:
+        - sql: |
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS citizen_id VARCHAR(255);
+
+  - changeSet:
+      id: '0003'
+      author: chinhbach
+      changes:
+        - sql: |
+            CREATE TABLE IF NOT EXISTS rooms (
+                id INTEGER PRIMARY KEY,
+                floor INTEGER,
+                status VARCHAR(50),
+                area INTEGER CHECK (area > 0),
+                type VARCHAR(50),
+                price INTEGER,
+                description TEXT,
+                images TEXT
+            );
+              
+            CREATE TABLE IF NOT EXISTS contracts (
+                id UUID PRIMARY KEY,
+                user_id UUID,
+                room_id INTEGER,
+                start_date TIMESTAMP,
+                end_date TIMESTAMP,
+                image TEXT,
+                contract_term TEXT,
+                rental_term VARCHAR(50),
+                status VARCHAR(50)
+            );
