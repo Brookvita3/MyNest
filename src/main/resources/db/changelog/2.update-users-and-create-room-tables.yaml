@@ -6,6 +6,9 @@ databaseChangeLog:
         - sql: |
             ALTER TABLE users
             ADD COLUMN IF NOT EXISTS citizen_id VARCHAR(255);
+      rollback:
+        - sql: |
+            ALTER TABLE users DROP COLUMN IF EXISTS citizen_id;
 
   - changeSet:
       id: '0003'
@@ -34,3 +37,7 @@ databaseChangeLog:
                 rental_term VARCHAR(50),
                 status VARCHAR(50)
             );
+      rollback:
+          - sql: |
+                DROP TABLE IF EXISTS contracts;
+                DROP TABLE IF EXISTS rooms;

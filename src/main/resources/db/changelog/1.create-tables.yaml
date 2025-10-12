@@ -16,3 +16,6 @@ databaseChangeLog:
               last_name VARCHAR(100),
               created_at TIMESTAMP
             );
+      rollback:
+        - sql: |
+              DROP TABLE IF EXISTS users;
