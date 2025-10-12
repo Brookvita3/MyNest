@@ -37,4 +37,24 @@ public class GlobalHandlerException {
                         .build()
         );
     }
+
+    @ExceptionHandler(DataNotFound.class)
+    public ResponseEntity<ResponseObject> handleRoomNotFoundException(DataNotFound ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                ResponseObject.builder()
+                        .message(ex.getMessage())
+                        .data("data not found")
+                        .build()
+        );
+    }
+
+    @ExceptionHandler(InvalidRequest.class)
+    public ResponseEntity<ResponseObject> handleInvalidRequest(InvalidRequest ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                ResponseObject.builder()
+                        .message(ex.getMessage())
+                        .data("invalid request")
+                        .build()
+        );
+    }
 }

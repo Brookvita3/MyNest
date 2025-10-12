@@ -12,6 +12,7 @@ import java.time.Instant;
 @Setter
 @Builder
 public class RoomFilter {
+    private Integer roomId;
     private RoomStatus status;
     private Integer minArea;
     private Integer maxArea;

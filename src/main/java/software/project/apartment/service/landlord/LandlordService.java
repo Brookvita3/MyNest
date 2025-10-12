@@ -5,9 +5,15 @@ import jakarta.persistence.criteria.JoinType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import software.project.apartment.dto.room.RoomWithRenterDTO;
 import software.project.apartment.entity.Contract;
 import software.project.apartment.entity.Room;
+import software.project.apartment.enums.RoomStatus;
+import software.project.apartment.exception.DataNotFound;
+import software.project.apartment.exception.InvalidRequest;
+import software.project.apartment.exception.UserNotFound;
+import software.project.apartment.repository.ContractRepository;
 import software.project.apartment.repository.RoomRepository;
 
 import java.time.Instant;
@@ -18,9 +24,14 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class LandlordService {
     private final RoomRepository roomRepository;
+    private final ContractRepository contractRepository;
 
     public List<RoomWithRenterDTO> getRoomsWithFilter(RoomFilter filter) {
         Specification<Room> spec = Specification.unrestricted();
+
+        if (filter.getRoomId() != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("id"), filter.getRoomId()));
+        }
 
         if (filter.getStatus() != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), filter.getStatus()));
@@ -59,6 +70,21 @@ public class LandlordService {
                 .map(this::mapToRoomWithRenterDTO)
                 .collect(Collectors.toList());
     }
+
+    @Transactional
+    public Room deleteRoom(Integer roomId) {
+        Room room = roomRepository.findById(roomId)
+                .orElseThrow(() -> new DataNotFound("room not found with roomId: " + roomId));
+
+        if (room.getStatus() != RoomStatus.AVAILABLE || contractRepository.existsByRoom_Id(roomId)) {
+            throw new InvalidRequest("room is not ready for delete");
+        }
+
+        roomRepository.deleteById(roomId);
+
+        return room;
+    }
+
 
     private RoomWithRenterDTO mapToRoomWithRenterDTO(Room room) {
         var contract = room.getContract();

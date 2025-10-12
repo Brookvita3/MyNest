@@ -1,20 +1,17 @@
 package software.project.apartment.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import software.project.apartment.dto.ResponseObject;
-import software.project.apartment.dto.room.RoomWithRenterDTO;
 import software.project.apartment.enums.RoomStatus;
 import software.project.apartment.enums.RoomType;
 import software.project.apartment.service.landlord.LandlordService;
 import software.project.apartment.service.landlord.RoomFilter;
 
 import java.time.Instant;
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -25,6 +22,7 @@ public class LandlordController {
     @GetMapping("/dashboard/rooms")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<ResponseObject> getAllRoomWithRenter(
+            @RequestParam(required = false) Integer roomId,
             @RequestParam(required = false) RoomStatus status,
             @RequestParam(required = false) Integer minArea,
             @RequestParam(required = false) Integer maxArea,
@@ -34,6 +32,7 @@ public class LandlordController {
             @RequestParam(required = false) Instant dateExp) {
 
         RoomFilter filter = RoomFilter.builder()
+                .roomId(roomId)
                 .status(status)
                 .minArea(minArea)
                 .maxArea(maxArea)
@@ -47,6 +46,17 @@ public class LandlordController {
                 .body(ResponseObject.builder()
                         .message("get list room with renter successfully")
                         .data(landlordService.getRoomsWithFilter(filter))
+                        .build());
+    }
+
+    @DeleteMapping("/dashboard/rooms")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<ResponseObject> deleteRoom(@RequestParam(required = false) Integer roomId) {
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ResponseObject.builder()
+                        .message("get list room with renter successfully")
+                        .data(landlordService.deleteRoom(roomId))
                         .build());
     }
 }
