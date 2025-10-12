@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: '0004'
+      author: VanSon
+      changes:
+        - sql: |
+            ALTER TABLE IF EXISTS contracts
+            ADD COLUMN IF NOT EXISTS lessor_name VARCHAR(255),
+            ADD COLUMN IF NOT EXISTS lessor_citizen_id VARCHAR(50),
+            ADD COLUMN IF NOT EXISTS lessor_phone VARCHAR(20),
+            ADD COLUMN IF NOT EXISTS lessor_address VARCHAR(255),
+            ADD COLUMN IF NOT EXISTS lessee_name VARCHAR(255),
+            ADD COLUMN IF NOT EXISTS lessee_citizen_id VARCHAR(50),
+            ADD COLUMN IF NOT EXISTS lessee_phone VARCHAR(20),
+            ADD COLUMN IF NOT EXISTS lessee_address VARCHAR(255),
+            ADD COLUMN IF NOT EXISTS room_name VARCHAR(100),
+            ADD COLUMN IF NOT EXISTS room_status VARCHAR(50),
+            ADD COLUMN IF NOT EXISTS room_price INT;
+      rollback:
+          - sql: |
+              ALTER TABLE IF EXISTS contracts
+              DROP COLUMN IF EXISTS lessor_name,
+              DROP COLUMN IF EXISTS lessor_citizen_id,
+              DROP COLUMN IF EXISTS lessor_phone,
+              DROP COLUMN IF EXISTS lessor_address,
+              DROP COLUMN IF EXISTS lessee_name,
+              DROP COLUMN IF EXISTS lessee_citizen_id,
+              DROP COLUMN IF EXISTS lessee_phone,
+              DROP COLUMN IF EXISTS lessee_address,
+              DROP COLUMN IF EXISTS room_name,
+              DROP COLUMN IF EXISTS room_status,
+              DROP COLUMN IF EXISTS room_price;

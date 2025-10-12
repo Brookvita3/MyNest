@@ -20,13 +20,28 @@ public class Contract {
     @Id
     private UUID id;
 
+    // ====== BÊN CHO THUÊ ======
+    private String lessorName;
+    private String lessorCitizenId;
+    private String lessorPhone;
+    private String lessorAddress;
+
+    // ====== BÊN THUÊ ======
+    private String lesseeName;
+    private String lesseeCitizenId;
+    private String lesseePhone;
+    private String lesseeAddress;
+
+    // ====== THÔNG TIN PHÒNG & HỢP ĐỒNG ======
     private Instant startDate;
-
     private Instant endDate;
-
-    private String image;
+    private String roomName;
+    private Integer roomPrice;
+    private String roomStatus;
 
     private String contractTerm;
+    
+    private String image;
 
     @Enumerated(EnumType.STRING)
     private RentalTerm rentalTerm;
@@ -40,5 +55,5 @@ public class Contract {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
-    private User user;
+    private User user; // người thuê
 }
