@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import software.project.apartment.dto.room.RoomDetailsDTO;
 import software.project.apartment.dto.room.RoomWithRenterDTO;
 import software.project.apartment.entity.Contract;
 import software.project.apartment.entity.Room;
@@ -110,4 +111,67 @@ public class LandlordService {
                 .build();
     }
 
+    public RoomDetailsDTO getRoomDetailById(Integer id) {
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new DataNotFound("Room not found with id: " + id));
+
+        return RoomDetailsDTO.builder()
+                        .id(room.getId())
+                        .floor(room.getFloor())
+                        .area(room.getArea())
+                        .status(room.getStatus())
+                        .type(room.getType())
+                        .price(room.getPrice())
+                        .build();
+    }
+
+    public RoomDetailsDTO createNewRoom(RoomDetailsDTO roomDetailsDTO) {
+        Room room = Room.builder()
+                .id(roomDetailsDTO.getId())
+                .floor(roomDetailsDTO.getFloor())
+                .area(roomDetailsDTO.getArea())
+                .status(roomDetailsDTO.getStatus())
+                .type(roomDetailsDTO.getType())
+                .price(roomDetailsDTO.getPrice())
+                .images(roomDetailsDTO.getImages())
+                .description(roomDetailsDTO.getDescription())
+                .build();
+
+        Room savedRoom = roomRepository.save(room);
+
+        return RoomDetailsDTO.builder()
+                .id(savedRoom.getId())
+                .floor(savedRoom.getFloor())
+                .area(savedRoom.getArea())
+                .status(savedRoom.getStatus())
+                .type(savedRoom.getType())
+                .price(savedRoom.getPrice())
+                .build();
+    }
+
+    public RoomDetailsDTO editRoom(Integer id, RoomDetailsDTO roomDetailsDTO) {
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new DataNotFound("Room not found with id: " + id));
+
+        room.setFloor(roomDetailsDTO.getFloor());
+        room.setArea(roomDetailsDTO.getArea());
+        room.setStatus(roomDetailsDTO.getStatus());
+        room.setType(roomDetailsDTO.getType());
+        room.setPrice(roomDetailsDTO.getPrice());
+        room.setImages(roomDetailsDTO.getImages());
+        room.setDescription(roomDetailsDTO.getDescription());
+
+        Room updatedRoom = roomRepository.save(room);
+
+        return RoomDetailsDTO.builder()
+                .id(updatedRoom.getId())
+                .floor(updatedRoom.getFloor())
+                .area(updatedRoom.getArea())
+                .status(updatedRoom.getStatus())
+                .type(updatedRoom.getType())
+                .price(updatedRoom.getPrice())
+                .images(updatedRoom.getImages())
+                .description(updatedRoom.getDescription())
+                .build();
+    }
 }
