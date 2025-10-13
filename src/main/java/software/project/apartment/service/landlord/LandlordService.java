@@ -135,6 +135,8 @@ public class LandlordService {
                 .status(roomDetailsDTO.getStatus())
                 .type(roomDetailsDTO.getType())
                 .price(roomDetailsDTO.getPrice())
+                .images(roomDetailsDTO.getImages())
+                .description(roomDetailsDTO.getDescription())
                 .build();
 
         Room savedRoom = roomRepository.save(room);
@@ -146,6 +148,32 @@ public class LandlordService {
                 .status(savedRoom.getStatus())
                 .type(savedRoom.getType())
                 .price(savedRoom.getPrice())
+                .build();
+    }
+
+    public RoomDetailsDTO editRoom(Integer id, RoomDetailsDTO roomDetailsDTO) {
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new DataNotFound("Room not found with id: " + id));
+
+        room.setFloor(roomDetailsDTO.getFloor());
+        room.setArea(roomDetailsDTO.getArea());
+        room.setStatus(roomDetailsDTO.getStatus());
+        room.setType(roomDetailsDTO.getType());
+        room.setPrice(roomDetailsDTO.getPrice());
+        room.setImages(roomDetailsDTO.getImages());
+        room.setDescription(roomDetailsDTO.getDescription());
+
+        Room updatedRoom = roomRepository.save(room);
+
+        return RoomDetailsDTO.builder()
+                .id(updatedRoom.getId())
+                .floor(updatedRoom.getFloor())
+                .area(updatedRoom.getArea())
+                .status(updatedRoom.getStatus())
+                .type(updatedRoom.getType())
+                .price(updatedRoom.getPrice())
+                .images(updatedRoom.getImages())
+                .description(updatedRoom.getDescription())
                 .build();
     }
 }

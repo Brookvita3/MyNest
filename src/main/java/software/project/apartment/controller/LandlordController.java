@@ -83,4 +83,16 @@ public class LandlordController {
                         .data(createdRoom)
                         .build());
     }
+
+    // Write a controller to edit room by id using the landlord role
+    @PutMapping("/dashboard/rooms/{id}")
+    @PreAuthorize("hasRole('LANDLORD')")
+    public ResponseEntity<ResponseObject> editRoomById(@PathVariable Integer id, @RequestBody RoomDetailsDTO roomDetailsDTO) {
+        RoomDetailsDTO updatedRoom = landlordService.editRoom(id, roomDetailsDTO);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ResponseObject.builder()
+                        .message("Edit room successfully")
+                        .data(updatedRoom)
+                        .build());
+    }
 }
