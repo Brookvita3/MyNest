@@ -9,7 +9,7 @@ variables:
   - group: be-repo-credentials  # Secret variables
 
 pool:
-  name: Default
+  vmImage: 'ubuntu-latest'
 
 steps:
 # 1. Check variables (Unchanged)
