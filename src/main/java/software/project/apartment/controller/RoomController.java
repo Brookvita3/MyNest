@@ -85,4 +85,15 @@ public class RoomController {
                         .data(updatedRoom)
                         .build());
     }
+
+    @DeleteMapping("/dashboard/rooms")
+    @PreAuthorize("hasRole('ROLE_LANDLORD')")
+    public ResponseEntity<ResponseObject> deleteRoomById(
+            @RequestParam Integer roomId) {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ResponseObject.builder()
+                        .message("Edit room successfully")
+                        .data(roomService.deleteRoom(roomId))
+                        .build());
+    }
 }
