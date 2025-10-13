@@ -2,7 +2,7 @@
 trigger:
   branches:
     include:
-      - main
+      - azure-pipelines
 
 variables:
   - group: be-repo-config       # Non-secret variables
