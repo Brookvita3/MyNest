@@ -35,6 +35,7 @@ steps:
     testResultsFiles: '**/surefire-reports/TEST-*.xml'
     goals: 'clean package'
     options: >
+      -DVERSION=$(VERSION)
       -DDB_URL=$(DB_URL)
       -DDB_USER=$(DB_USER)
       -DDB_PASS=$(DB_PASS)
@@ -45,6 +46,7 @@ steps:
       -DREDIS_URL=$(REDIS_URL)
       -DREDIS_TIMEOUT=$(REDIS_TIMEOUT)
   env:
+    VERSION: $(VERSION)
     DB_URL: $(DB_URL)
     DB_USER: $(DB_USER)
     DB_PASS: $(DB_PASS)
