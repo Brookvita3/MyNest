@@ -1,11 +1,14 @@
 package software.project.apartment.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import software.project.apartment.dto.ResponseObject;
+import software.project.apartment.dto.room.RoomDetailsDTO;
+import software.project.apartment.dto.room.RoomWithRenterDTO;
 import software.project.apartment.enums.RoomStatus;
 import software.project.apartment.enums.RoomType;
 import software.project.apartment.service.landlord.LandlordService;
@@ -49,14 +52,35 @@ public class LandlordController {
                         .build());
     }
 
-    @DeleteMapping("/dashboard/rooms")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<ResponseObject> deleteRoom(@RequestParam(required = false) Integer roomId) {
+    // Write a controller to get room detail by id using the admin role
+    @GetMapping("/dashboard/rooms/{id}")
+    @PreAuthorize("hasRole('LANDLORD')")
+    public ResponseEntity<ResponseObject> getRoomDetailById(@PathVariable Integer id) {
+        RoomDetailsDTO roomDetail = landlordService.getRoomDetailById(id);
+        if (roomDetail != null) {
+            return ResponseEntity.status(HttpStatus.OK)
+                    .body(ResponseObject.builder()
+                            .message("Get room detail successfully")
+                            .data(roomDetail)
+                            .build());
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ResponseObject.builder()
+                            .message("Room not found")
+                            .data(null)
+                            .build());
+        }
+    }
 
-        return ResponseEntity.status(HttpStatus.OK)
+    // Write a controller to create new room by id using the landlord role
+    @PostMapping("/dashboard/rooms")
+    @PreAuthorize("hasRole('LANDLORD')")
+    public ResponseEntity<ResponseObject> createNewRoom(@RequestBody RoomDetailsDTO roomDetailsDTO) {
+        RoomDetailsDTO createdRoom = landlordService.createNewRoom(roomDetailsDTO);
+        return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ResponseObject.builder()
-                        .message("get list room with renter successfully")
-                        .data(landlordService.deleteRoom(roomId))
+                        .message("Create new room successfully")
+                        .data(createdRoom)
                         .build());
     }
 }

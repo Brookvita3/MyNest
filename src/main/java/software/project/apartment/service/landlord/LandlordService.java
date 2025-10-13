@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import software.project.apartment.dto.room.RoomDetailsDTO;
 import software.project.apartment.dto.room.RoomWithRenterDTO;
 import software.project.apartment.entity.Contract;
 import software.project.apartment.entity.Room;
@@ -110,4 +111,41 @@ public class LandlordService {
                 .build();
     }
 
+
+
+    public RoomDetailsDTO getRoomDetailById(Integer id) {
+        return roomRepository.findById(id)
+                .map(room -> RoomDetailsDTO.builder()
+                        .id(room.getId())
+                        .floor(room.getFloor())
+                        .area(room.getArea())
+                        .status(room.getStatus())
+                        .type(room.getType())
+                        .price(room.getPrice())
+                        .build())
+                .orElse(null);
+
+    }
+
+    public RoomDetailsDTO createNewRoom(RoomDetailsDTO roomDetailsDTO) {
+        Room room = Room.builder()
+                .id(roomDetailsDTO.getId())
+                .floor(roomDetailsDTO.getFloor())
+                .area(roomDetailsDTO.getArea())
+                .status(roomDetailsDTO.getStatus())
+                .type(roomDetailsDTO.getType())
+                .price(roomDetailsDTO.getPrice())
+                .build();
+
+        Room savedRoom = roomRepository.save(room);
+
+        return RoomDetailsDTO.builder()
+                .id(savedRoom.getId())
+                .floor(savedRoom.getFloor())
+                .area(savedRoom.getArea())
+                .status(savedRoom.getStatus())
+                .type(savedRoom.getType())
+                .price(savedRoom.getPrice())
+                .build();
+    }
 }
