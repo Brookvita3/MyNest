@@ -81,8 +81,8 @@ steps:
   inputs:
     azureSubscription: 'Danh_Azure'
     appType: 'webAppLinux'
-    appName: 'pipelinetest-mini-apartment-app'
-    resourceGroupName: 'pipelinetest-mini-apartment-app'
+    appName: 'test-mini-apartment-app'
+    resourceGroupName: 'mini-apartment-app'
     package: '$(Build.ArtifactStagingDirectory)/app.jar'
     runtimeStack: 'JAVA|21-java21'
 
