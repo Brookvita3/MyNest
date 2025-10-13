@@ -23,7 +23,7 @@ public class LandlordController {
     private final LandlordService landlordService;
 
     @GetMapping("/dashboard/rooms")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('LANDLORD')")
     public ResponseEntity<ResponseObject> getAllRoomWithRenter(
             @RequestParam(required = false) Integer roomId,
             @RequestParam(required = false) RoomStatus status,
@@ -52,24 +52,14 @@ public class LandlordController {
                         .build());
     }
 
-    // Write a controller to get room detail by id using the admin role
     @GetMapping("/dashboard/rooms/{id}")
     @PreAuthorize("hasRole('LANDLORD')")
     public ResponseEntity<ResponseObject> getRoomDetailById(@PathVariable Integer id) {
-        RoomDetailsDTO roomDetail = landlordService.getRoomDetailById(id);
-        if (roomDetail != null) {
-            return ResponseEntity.status(HttpStatus.OK)
-                    .body(ResponseObject.builder()
-                            .message("Get room detail successfully")
-                            .data(roomDetail)
-                            .build());
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ResponseObject.builder()
-                            .message("Room not found")
-                            .data(null)
-                            .build());
-        }
+        return ResponseEntity.status(HttpStatus.OK)
+            .body(ResponseObject.builder()
+                .message("Get room detail successfully")
+                .data(landlordService.getRoomDetailById(id))
+                .build());
     }
 
     // Write a controller to create new room by id using the landlord role
@@ -78,10 +68,10 @@ public class LandlordController {
     public ResponseEntity<ResponseObject> createNewRoom(@RequestBody RoomDetailsDTO roomDetailsDTO) {
         RoomDetailsDTO createdRoom = landlordService.createNewRoom(roomDetailsDTO);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ResponseObject.builder()
-                        .message("Create new room successfully")
-                        .data(createdRoom)
-                        .build());
+            .body(ResponseObject.builder()
+                    .message("Create new room successfully")
+                    .data(createdRoom)
+                    .build());
     }
 
     // Write a controller to edit room by id using the landlord role

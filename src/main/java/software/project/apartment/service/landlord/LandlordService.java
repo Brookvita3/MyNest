@@ -111,20 +111,18 @@ public class LandlordService {
                 .build();
     }
 
-
-
     public RoomDetailsDTO getRoomDetailById(Integer id) {
-        return roomRepository.findById(id)
-                .map(room -> RoomDetailsDTO.builder()
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new DataNotFound("Room not found with id: " + id));
+
+        return RoomDetailsDTO.builder()
                         .id(room.getId())
                         .floor(room.getFloor())
                         .area(room.getArea())
                         .status(room.getStatus())
                         .type(room.getType())
                         .price(room.getPrice())
-                        .build())
-                .orElse(null);
-
+                        .build();
     }
 
     public RoomDetailsDTO createNewRoom(RoomDetailsDTO roomDetailsDTO) {

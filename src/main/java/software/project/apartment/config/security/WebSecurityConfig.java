@@ -41,7 +41,7 @@ public class WebSecurityConfig implements WebMvcConfigurer {
         ).addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
 
         http.csrf(AbstractHttpConfigurer::disable);
-        http.cors(cors -> cors.configurationSource(corsConfigurationSource())); // ✅ Kích hoạt cấu hình CORS đúng
+        http.cors(cors -> cors.configurationSource(corsConfigurationSource()));
         return http.build();
     }
 
