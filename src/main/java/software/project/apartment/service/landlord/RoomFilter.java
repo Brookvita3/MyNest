@@ -19,5 +19,6 @@ public class RoomFilter {
     private RoomType type;
     private Integer minPrice;
     private Integer maxPrice;
-    private Instant dateExp;
+    private Instant fromDate;
+    private Instant toDate;
 }

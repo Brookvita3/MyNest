@@ -12,17 +12,19 @@ import org.springframework.data.jpa.domain.Specification;
 import software.project.apartment.dto.room.RoomWithRenterDTO;
 import software.project.apartment.entity.Contract;
 import software.project.apartment.entity.Room;
+import software.project.apartment.entity.User;
 import software.project.apartment.enums.RoomStatus;
 import software.project.apartment.enums.RoomType;
 import software.project.apartment.exception.DataNotFound;
 import software.project.apartment.exception.InvalidRequest;
 import software.project.apartment.repository.ContractRepository;
 import software.project.apartment.repository.RoomRepository;
-import software.project.apartment.service.landlord.LandlordService;
+import software.project.apartment.service.landlord.RoomService;
 import software.project.apartment.service.landlord.RoomFilter;
 
 import java.lang.reflect.Method;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -40,7 +42,7 @@ public class LandLordServiceTest {
     private ContractRepository contractRepository;
 
     @InjectMocks
-    private LandlordService landlordService;
+    private RoomService roomService;
 
     private Room mockRoom;
     private Contract mockContract;
@@ -73,7 +75,7 @@ public class LandLordServiceTest {
         when(roomRepository.findAll(ArgumentMatchers.<Specification<Room>>any()))
                 .thenReturn(Collections.singletonList(mockRoom));
 
-        List<RoomWithRenterDTO> result = landlordService.getRoomsWithFilter(filter);
+        List<RoomWithRenterDTO> result = roomService.getRoomsWithFilter(filter);
 
         assertEquals(1, result.size());
         assertEquals(RoomStatus.AVAILABLE, result.getFirst().getStatus());
@@ -91,7 +93,7 @@ public class LandLordServiceTest {
         when(roomRepository.findAll(ArgumentMatchers.<Specification<Room>>any()))
                 .thenReturn(Collections.singletonList(mockRoom));
 
-        List<RoomWithRenterDTO> result = landlordService.getRoomsWithFilter(filter);
+        List<RoomWithRenterDTO> result = roomService.getRoomsWithFilter(filter);
 
         assertEquals(1, result.size());
         assertTrue(result.getFirst().getPrice() >= 500 && result.getFirst().getPrice() <= 1500);
@@ -108,37 +110,65 @@ public class LandLordServiceTest {
         when(roomRepository.findAll(ArgumentMatchers.<Specification<Room>>any()))
                 .thenReturn(List.of());
 
-        List<RoomWithRenterDTO> result = landlordService.getRoomsWithFilter(filter);
+        List<RoomWithRenterDTO> result = roomService.getRoomsWithFilter(filter);
 
         assertEquals(0, result.size());
         verify(roomRepository, times(1)).findAll(ArgumentMatchers.<Specification<Room>>any());
     }
 
-    @DisplayName("Get rooms with filter - dateExp filter")
+    @DisplayName("Get rooms with filter - contract endDate in range")
     @Test
-    void getRoomsWithFilter_dateExpFilter_shouldReturnRoomsWithFutureContractEndDate() {
-        RoomFilter filter = RoomFilter.builder()
-                .dateExp(Instant.now())
+    void getRoomsWithFilter_contractEndDateInRange_shouldReturnMatchingRooms() {
+        Instant now = Instant.now();
+        Instant fromDate = now.minus(1, ChronoUnit.DAYS);
+        Instant toDate = now.plus(1, ChronoUnit.DAYS);
+
+        Contract mockContract = Contract.builder()
+                .endDate(now)
+                .user(User.builder()
+                        .firstName("John")
+                        .lastName("Doe")
+                        .build())
                 .build();
-        filter.setDateExp(Instant.now());
+
+        Room mockRoom = Room.builder()
+                .id(1)
+                .area(30)
+                .floor(2)
+                .status(RoomStatus.OCCUPIED)
+                .type(RoomType.STANDARD)
+                .price(1000)
+                .contract(mockContract)
+                .build();
+
+        mockContract.setRoom(mockRoom);
+
+        RoomFilter filter = RoomFilter.builder()
+                .fromDate(fromDate)
+                .toDate(toDate)
+                .build();
 
         when(roomRepository.findAll(ArgumentMatchers.<Specification<Room>>any()))
                 .thenReturn(Collections.singletonList(mockRoom));
 
-        List<RoomWithRenterDTO> result = landlordService.getRoomsWithFilter(filter);
+        List<RoomWithRenterDTO> result = roomService.getRoomsWithFilter(filter);
 
         assertEquals(1, result.size());
-        assertTrue(result.getFirst().getDateExp().isAfter(Instant.now()));
+        assertNotNull(result.getFirst().getDateExp());
+        assertTrue(result.getFirst().getDateExp().isAfter(fromDate));
+        assertTrue(result.getFirst().getDateExp().isBefore(toDate));
+
         verify(roomRepository, times(1)).findAll(ArgumentMatchers.<Specification<Room>>any());
     }
+
 
     @DisplayName("Map room to RoomWithRenterDTO")
     @Test
     void mapToRoomWithRenterDTO_shouldReturnCorrectDTO() throws Exception {
-        Method method = LandlordService.class.getDeclaredMethod("mapToRoomWithRenterDTO", Room.class);
+        Method method = RoomService.class.getDeclaredMethod("mapToRoomWithRenterDTO", Room.class);
         method.setAccessible(true);
 
-        RoomWithRenterDTO dto = (RoomWithRenterDTO) method.invoke(landlordService, mockRoom);
+        RoomWithRenterDTO dto = (RoomWithRenterDTO) method.invoke(roomService, mockRoom);
 
         assertNotNull(dto);
         assertEquals(mockRoom.getId(), dto.getId());
@@ -168,7 +198,7 @@ public class LandLordServiceTest {
         when(roomRepository.findAll(ArgumentMatchers.<Specification<Room>>any()))
                 .thenReturn(List.of(mockRoom, mockRoom2));
 
-        List<RoomWithRenterDTO> result = landlordService.getRoomsWithFilter(filter);
+        List<RoomWithRenterDTO> result = roomService.getRoomsWithFilter(filter);
 
         assertEquals(2, result.size());
         assertTrue(result.stream().allMatch(room -> room.getArea() >= 20.0 && room.getPrice() <= 1500.0));
@@ -187,7 +217,7 @@ public class LandLordServiceTest {
         when(contractRepository.existsByRoom_Id(roomId)).thenReturn(false);
         doNothing().when(roomRepository).deleteById(roomId);
 
-        Room deletedRoom = landlordService.deleteRoom(roomId);
+        Room deletedRoom = roomService.deleteRoom(roomId);
 
         assertNotNull(deletedRoom);
         assertEquals(roomId, deletedRoom.getId());
@@ -201,7 +231,7 @@ public class LandLordServiceTest {
 
         when(roomRepository.findById(roomId)).thenReturn(Optional.empty());
 
-        DataNotFound ex = assertThrows(DataNotFound.class, () -> landlordService.deleteRoom(roomId));
+        DataNotFound ex = assertThrows(DataNotFound.class, () -> roomService.deleteRoom(roomId));
         assertEquals("room not found with roomId: " + roomId, ex.getMessage());
 
         verify(roomRepository, never()).deleteById(anyInt());
@@ -218,7 +248,7 @@ public class LandLordServiceTest {
 
         when(roomRepository.findById(roomId)).thenReturn(Optional.of(room));
 
-        InvalidRequest ex = assertThrows(InvalidRequest.class, () -> landlordService.deleteRoom(roomId));
+        InvalidRequest ex = assertThrows(InvalidRequest.class, () -> roomService.deleteRoom(roomId));
         assertEquals("room is not ready for delete", ex.getMessage());
 
         verify(roomRepository, never()).deleteById(anyInt());
@@ -236,7 +266,7 @@ public class LandLordServiceTest {
         when(roomRepository.findById(roomId)).thenReturn(Optional.of(room));
         when(contractRepository.existsByRoom_Id(roomId)).thenReturn(true);
 
-        InvalidRequest ex = assertThrows(InvalidRequest.class, () -> landlordService.deleteRoom(roomId));
+        InvalidRequest ex = assertThrows(InvalidRequest.class, () -> roomService.deleteRoom(roomId));
         assertEquals("room is not ready for delete", ex.getMessage());
 
         verify(roomRepository, never()).deleteById(anyInt());

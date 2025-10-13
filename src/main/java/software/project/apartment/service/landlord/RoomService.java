@@ -2,6 +2,7 @@ package software.project.apartment.service.landlord;
 
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -13,17 +14,17 @@ import software.project.apartment.entity.Room;
 import software.project.apartment.enums.RoomStatus;
 import software.project.apartment.exception.DataNotFound;
 import software.project.apartment.exception.InvalidRequest;
-import software.project.apartment.exception.UserNotFound;
 import software.project.apartment.repository.ContractRepository;
 import software.project.apartment.repository.RoomRepository;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class LandlordService {
+public class RoomService {
     private final RoomRepository roomRepository;
     private final ContractRepository contractRepository;
 
@@ -58,10 +59,20 @@ public class LandlordService {
             spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("price"), filter.getMaxPrice()));
         }
 
-        if (filter.getDateExp() != null) {
+        if (filter.getFromDate() != null || filter.getToDate() != null) {
             spec = spec.and((root, query, cb) -> {
                 Join<Room, Contract> contract = root.join("contract", JoinType.LEFT);
-                return cb.greaterThanOrEqualTo(contract.get("endDate"), filter.getDateExp());
+                List<Predicate> predicates = new ArrayList<>();
+
+                if (filter.getFromDate() != null) {
+                    predicates.add(cb.greaterThanOrEqualTo(contract.get("endDate"), filter.getFromDate()));
+                }
+
+                if (filter.getToDate() != null) {
+                    predicates.add(cb.lessThanOrEqualTo(contract.get("endDate"), filter.getToDate()));
+                }
+
+                return cb.and(predicates.toArray(new Predicate[0]));
             });
         }
 
