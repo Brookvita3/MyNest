@@ -24,6 +24,7 @@ steps:
 
 # 2. Build your Spring Boot app with Maven (Unchanged)
 - task: Maven@4
+  displayName: 'Build & Test with Maven'
   inputs:
     mavenPomFile: 'pom.xml'
     mavenOptions: '-Xmx3072m'
@@ -33,6 +34,26 @@ steps:
     publishJUnitResults: true
     testResultsFiles: '**/surefire-reports/TEST-*.xml'
     goals: 'clean package'
+    options: >
+      -DDB_URL=$(DB_URL)
+      -DDB_USER=$(DB_USER)
+      -DDB_PASS=$(DB_PASS)
+      -DDOC_URL=$(DOC_URL)
+      -DSECRET_KEY=$(SECRET_KEY)
+      -DEXPIRE_ACCESS_TIME=$(EXPIRE_ACCESS_TIME)
+      -DEXPIRE_REFRESH_TIME=$(EXPIRE_REFRESH_TIME)
+      -DREDIS_URL=$(REDIS_URL)
+      -DREDIS_TIMEOUT=$(REDIS_TIMEOUT)
+  env:
+    DB_URL: $(DB_URL)
+    DB_USER: $(DB_USER)
+    DB_PASS: $(DB_PASS)
+    DOC_URL: $(DOC_URL)
+    SECRET_KEY: $(SECRET_KEY)
+    EXPIRE_ACCESS_TIME: $(EXPIRE_ACCESS_TIME)
+    EXPIRE_REFRESH_TIME: $(EXPIRE_REFRESH_TIME)
+    REDIS_URL: $(REDIS_URL)
+    REDIS_TIMEOUT: $(REDIS_TIMEOUT)
 
 # 3. Isolate the final executable JAR
 - task: CopyFiles@2
