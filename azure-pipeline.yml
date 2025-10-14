@@ -99,7 +99,7 @@ steps:
 - task: Docker@2
   inputs:
     containerRegistry: 'dockercontainer-mini-apartment'
-    repository: 'danhcoder23072004/test-mini-apartment'
+    repository: 'danhcoder23072004/mini-apartment-be'
     command: 'build'
     Dockerfile: '**/Dockerfile'
     buildContext: .
@@ -122,11 +122,13 @@ steps:
 - task: Docker@2
   inputs:
     containerRegistry: 'dockercontainer-mini-apartment'
-    repository: 'danhcoder23072004/test-mini-apartment'
+    repository: 'danhcoder23072004/mini-apartment-be'
     command: 'push'
     tags: |
       latest
       $(Build.SourceBranchName)-$(Build.BuildId)
+
+
 
 # 6. *** REVISED: Publish the clean, final artifact ***
 # This is good practice and ensures the published artifact matches what was deployed.
