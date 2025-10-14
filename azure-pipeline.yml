@@ -76,10 +76,19 @@ steps:
   displayName: 'Rename JAR to app.jar'
 
 # 5. *** REVISED: Deploy using the modern task with an explicit startup command ***
-# This is the most important fix. We are now telling App Service exactly how to run the JAR.
+# # This is the most important fix. We are now telling App Service exactly how to run the JAR.
+# - task: AzureWebApp@1
+#   inputs:
+#     azureSubscription: 'Danh_Azure'
+#     appType: 'webAppLinux'
+#     appName: 'test-mini-apartment-app'
+#     resourceGroupName: 'mini-apartment-app'
+#     package: '$(Build.ArtifactStagingDirectory)/app.jar'
+#     runtimeStack: 'JAVA|21-java21'
+
 - task: AzureWebApp@1
   inputs:
-    azureSubscription: 'Danh_Azure'
+    azureSubscription: 'Danh_Azure(2e8e20e6-2fab-4075-be10-2435014d9b06)'
     appType: 'webAppLinux'
     appName: 'test-mini-apartment-app'
     resourceGroupName: 'mini-apartment-app'
