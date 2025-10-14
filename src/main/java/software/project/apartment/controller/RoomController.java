@@ -52,7 +52,7 @@ public class RoomController {
                         .build());
     }
 
-    @GetMapping("/dashboard/rooms/{id}")
+    @GetMapping("/rooms/{id}")
     @PreAuthorize("hasRole('ROLE_LANDLORD')")
     public ResponseEntity<ResponseObject> getRoomDetailById(@PathVariable Integer id) {
         return ResponseEntity.status(HttpStatus.OK)
@@ -63,7 +63,7 @@ public class RoomController {
     }
 
     // Write a controller to create new room by id using the landlord role
-    @PostMapping("/dashboard/rooms")
+    @PostMapping("/rooms")
     @PreAuthorize("hasRole('ROLE_LANDLORD')")
     public ResponseEntity<ResponseObject> createNewRoom(@RequestBody RoomDetailsDTO roomDetailsDTO) {
         RoomDetailsDTO createdRoom = roomService.createNewRoom(roomDetailsDTO);
@@ -75,7 +75,7 @@ public class RoomController {
     }
 
     // Write a controller to edit room by id using the landlord role
-    @PutMapping("/dashboard/rooms/{id}")
+    @PutMapping("/rooms/{id}")
     @PreAuthorize("hasRole('ROLE_LANDLORD')")
     public ResponseEntity<ResponseObject> editRoomById(@PathVariable Integer id, @RequestBody RoomDetailsDTO roomDetailsDTO) {
         RoomDetailsDTO updatedRoom = roomService.editRoom(id, roomDetailsDTO);
@@ -86,7 +86,7 @@ public class RoomController {
                         .build());
     }
 
-    @DeleteMapping("/dashboard/rooms")
+    @DeleteMapping("/rooms")
     @PreAuthorize("hasRole('ROLE_LANDLORD')")
     public ResponseEntity<ResponseObject> deleteRoomById(
             @RequestParam Integer roomId) {
