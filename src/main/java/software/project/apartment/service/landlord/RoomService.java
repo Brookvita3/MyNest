@@ -142,6 +142,12 @@ public class RoomService {
             throw new InvalidRequest("Room with ID " + roomDetailsDTO.getId() + " already exists.");
         }
 
+        // validate price
+        if (roomDetailsDTO.getPrice() <= 0) {
+            throw new InvalidRequest("Price must be a positive value.");
+        }
+
+        // validate area
         if (roomDetailsDTO.getArea() <= 0) {
             throw new InvalidRequest("Area must be a positive value.");
         }
