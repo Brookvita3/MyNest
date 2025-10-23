@@ -1,4 +1,4 @@
-package software.project.apartment.service.landlord;
+package software.project.apartment.dto.room;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -11,7 +11,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @Builder
-public class RoomFilter {
+public class RoomFilterParam {
     private Integer roomId;
     private RoomStatus status;
     private Integer minArea;

@@ -9,8 +9,8 @@ import software.project.apartment.dto.ResponseObject;
 import software.project.apartment.dto.room.RoomDetailsDTO;
 import software.project.apartment.enums.RoomStatus;
 import software.project.apartment.enums.RoomType;
-import software.project.apartment.service.landlord.RoomService;
-import software.project.apartment.service.landlord.RoomFilter;
+import software.project.apartment.service.room.RoomService;
+import software.project.apartment.dto.room.RoomFilterParam;
 
 import java.time.Instant;
 
@@ -33,7 +33,7 @@ public class RoomController {
             @RequestParam(required = false) Instant fromDate,
             @RequestParam(required = false) Instant toDate) {
 
-        RoomFilter filter = RoomFilter.builder()
+        RoomFilterParam filter = RoomFilterParam.builder()
                 .roomId(roomId)
                 .status(status)
                 .minArea(minArea)
