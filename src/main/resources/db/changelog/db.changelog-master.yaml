@@ -5,3 +5,7 @@ databaseChangeLog:
       file: db/changelog/2.update-users-and-create-room-tables.yaml
   - include:
       file: db/changelog/3.change-table-contract.yaml
+  - include:
+      file: db/changelog/4.create-bill-tables.yaml
+  - include:
+      file: db/changelog/5.create-pricing-tiers-table.yml

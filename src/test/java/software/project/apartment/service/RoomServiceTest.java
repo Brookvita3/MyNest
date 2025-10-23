@@ -19,7 +19,7 @@ import software.project.apartment.exception.DataNotFound;
 import software.project.apartment.exception.InvalidRequest;
 import software.project.apartment.repository.ContractRepository;
 import software.project.apartment.repository.RoomRepository;
-import software.project.apartment.service.room.RoomFilter;
+import software.project.apartment.dto.room.RoomFilterParam;
 import software.project.apartment.service.room.RoomService;
 
 import java.lang.reflect.Method;
@@ -68,7 +68,7 @@ public class RoomServiceTest {
     @DisplayName("Get rooms with filter - status filter")
     @Test
     void getRoomsWithFilter_statusFilter_shouldReturnFilteredRooms() {
-        RoomFilter filter = RoomFilter.builder()
+        RoomFilterParam filter = RoomFilterParam.builder()
                 .status(RoomStatus.AVAILABLE)
                 .build();
 
@@ -85,7 +85,7 @@ public class RoomServiceTest {
     @DisplayName("Get rooms with filter - price range filter")
     @Test
     void getRoomsWithFilter_priceRangeFilter_shouldReturnFilteredRooms() {
-        RoomFilter filter = RoomFilter.builder()
+        RoomFilterParam filter = RoomFilterParam.builder()
                 .minPrice(500)
                 .maxPrice(1500)
                 .build();
@@ -103,7 +103,7 @@ public class RoomServiceTest {
     @DisplayName("Get rooms with filter - no matching rooms")
     @Test
     void getRoomsWithFilter_noMatchingRooms_shouldReturnEmptyList() {
-        RoomFilter filter = RoomFilter.builder()
+        RoomFilterParam filter = RoomFilterParam.builder()
                 .status(RoomStatus.OCCUPIED)
                 .build();
 
@@ -143,7 +143,7 @@ public class RoomServiceTest {
 
         mockContract.setRoom(mockRoom);
 
-        RoomFilter filter = RoomFilter.builder()
+        RoomFilterParam filter = RoomFilterParam.builder()
                 .fromDate(fromDate)
                 .toDate(toDate)
                 .build();
@@ -179,7 +179,7 @@ public class RoomServiceTest {
     @DisplayName("Get rooms with filter - multiple filters")
     @Test
     void getRoomsWithFilter_multipleFilters_shouldReturnFilteredRooms() {
-        RoomFilter filter = RoomFilter.builder()
+        RoomFilterParam filter = RoomFilterParam.builder()
                 .status(RoomStatus.AVAILABLE)
                 .minArea(20)
                 .maxArea(1500)

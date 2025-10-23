@@ -1,4 +1,4 @@
-package software.project.apartment.service.landlord;
+package software.project.apartment.service.contract;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

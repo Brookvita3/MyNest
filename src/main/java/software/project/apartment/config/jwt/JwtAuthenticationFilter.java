@@ -41,6 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         List.of(new SimpleGrantedAuthority("ROLE_" + role)));
 
                 SecurityContextHolder.getContext().setAuthentication(auth);
+                System.out.println("UserId: " + userId + ", Role: " + role);
             } catch (RuntimeException e) {
                 throw new AuthException("Error when valid token");
             }
