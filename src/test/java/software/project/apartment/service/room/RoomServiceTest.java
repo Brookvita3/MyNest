@@ -1,4 +1,4 @@
-package software.project.apartment.service;
+package software.project.apartment.service.room;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,7 +20,6 @@ import software.project.apartment.exception.InvalidRequest;
 import software.project.apartment.repository.ContractRepository;
 import software.project.apartment.repository.RoomRepository;
 import software.project.apartment.dto.room.RoomFilterParam;
-import software.project.apartment.service.room.RoomService;
 
 import java.lang.reflect.Method;
 import java.time.Instant;

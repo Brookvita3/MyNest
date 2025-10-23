@@ -1,4 +1,4 @@
-package software.project.apartment.service;
+package software.project.apartment.service.auth;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,7 +17,6 @@ import software.project.apartment.enums.Sex;
 import software.project.apartment.exception.AuthException;
 import software.project.apartment.exception.UserNotFound;
 import software.project.apartment.repository.UserRepository;
-import software.project.apartment.service.auth.AuthService;
 import software.project.apartment.utils.JwtUtils;
 
 import java.util.Optional;
