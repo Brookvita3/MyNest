@@ -19,8 +19,8 @@ import software.project.apartment.exception.DataNotFound;
 import software.project.apartment.exception.InvalidRequest;
 import software.project.apartment.repository.ContractRepository;
 import software.project.apartment.repository.RoomRepository;
-import software.project.apartment.service.landlord.RoomService;
-import software.project.apartment.service.landlord.RoomFilter;
+import software.project.apartment.service.room.RoomFilter;
+import software.project.apartment.service.room.RoomService;
 
 import java.lang.reflect.Method;
 import java.time.Instant;
@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class LandLordServiceTest {
+public class RoomServiceTest {
 
     @Mock
     private RoomRepository roomRepository;
