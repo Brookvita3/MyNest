@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/4.create-bill-tables.yaml
   - include:
       file: db/changelog/5.create-pricing-tiers-table.yml
+  - include:
+      file: db/changelog/6.update-bill-table.yml

@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: '0007-add-bill-code-column'
+      author: chinhbach
+      changes:
+        - addColumn:
+            tableName: bills
+            columns:
+              - column:
+                  name: billing_code
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: true
+      rollback:
+        - dropColumn:
+            tableName: bills
+            columnName: billing_code
+
+  - changeSet:
+      id: '0008-backfill-bill-code-data'
+      author: chinhbach
+      changes:
+        - sql:
+            sql: |
+              UPDATE bills
+              SET billing_code = 'HD' || LPAD(id::TEXT, 6, '0')
+              WHERE billing_code IS NULL;
+      rollback:
+        - sql:
+            sql: |
+              SELECT 1; 
+
+  - changeSet:
+      id: '0009-add-not-null-to-bill-code'
+      author: chinhbach
+      changes:
+        - addNotNullConstraint:
+            tableName: bills
+            columnName: billing_code
+            columnDataType: VARCHAR(20)
+      rollback:
+        - dropNotNullConstraint:
+            tableName: bills
+            columnName: billing_code
+
+  - changeSet:
+      id: '0010-create-bill-id-sequence' # Hoặc ID nào bạn muốn
+      author: chinhbach
+      changes:
+        - createSequence:
+            sequenceName: bill_id_seq
+            incrementBy: 1
+            startValue: 1 # Bắt đầu đếm từ 1
+      rollback:
+        - dropSequence:
+            sequenceName: bill_id_seq

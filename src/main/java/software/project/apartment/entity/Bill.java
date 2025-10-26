@@ -24,7 +24,12 @@ import java.time.Instant;
 public class Bill {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "bill_seq_gen")
+    @SequenceGenerator(
+            name = "bill_seq_gen",
+            sequenceName = "bill_id_seq",
+            allocationSize = 1
+    )
     private Long id;
 
     /**
@@ -125,6 +130,15 @@ public class Bill {
     @NotNull
     private BillStatus status;
 
+    /**
+     * 15. Billing Code (For payment)
+     * Calculated in the Service Layer before saving
+     * It uniquely identifies the bill
+     */
+    @Column(name = "billing_code", nullable = false)
+    @NotNull
+    private String billingCode;
+
     // --- Auditing Fields ---
 
     @CreatedDate
@@ -135,4 +149,18 @@ public class Bill {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
+
+    // --- HÀM HOOK TỰ ĐỘNG CHẠY ---
+    /**
+     * Hàm này được JPA tự động gọi NGAY TRƯỚC KHI entity được lưu (persist)
+     * lần đầu tiên. Vì chúng ta dùng SEQUENCE, 'this.id' đã có giá trị ở đây.
+     */
+    @PrePersist
+    public void generateBillCode() {
+        // Chỉ tạo mã nếu nó chưa tồn tại (tránh ghi đè khi update)
+        if (this.billingCode == null && this.id != null) {
+            // Định dạng "HD" + 6 số, ví dụ: id=1 -> "HD000001"
+            this.billingCode = String.format("HD%06d", this.id);
+        }
+    }
 }
