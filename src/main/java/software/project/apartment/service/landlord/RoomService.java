@@ -137,6 +137,21 @@ public class RoomService {
     }
 
     public RoomDetailsDTO createNewRoom(RoomDetailsDTO roomDetailsDTO) {
+        // Validate if the room with the same ID already exists
+        if (roomDetailsDTO.getId() != null && roomRepository.existsById(roomDetailsDTO.getId())) {
+            throw new InvalidRequest("Room with ID " + roomDetailsDTO.getId() + " already exists.");
+        }
+
+        // validate price
+        if (roomDetailsDTO.getPrice() <= 0) {
+            throw new InvalidRequest("Price must be a positive value.");
+        }
+
+        // validate area
+        if (roomDetailsDTO.getArea() <= 0) {
+            throw new InvalidRequest("Area must be a positive value.");
+        }
+
         Room room = Room.builder()
                 .id(roomDetailsDTO.getId())
                 .floor(roomDetailsDTO.getFloor())
