@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import software.project.apartment.dto.ResponseObject;
 import software.project.apartment.dto.contract.CreateContractRequest;
 import software.project.apartment.entity.Contract;
-import software.project.apartment.service.landlord.ContractService;
+import software.project.apartment.service.contract.ContractService;
 
 @RestController
 @RequestMapping(path = "${app.version}/landlord/dashboard")

@@ -3,6 +3,7 @@ package software.project.apartment.config.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -12,7 +13,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import software.project.apartment.config.AppProperties;
 import software.project.apartment.config.jwt.JwtAuthenticationFilter;
@@ -22,6 +22,7 @@ import java.util.List;
 
 @Configuration
 @RequiredArgsConstructor
+@EnableMethodSecurity(prePostEnabled = true)
 public class WebSecurityConfig implements WebMvcConfigurer {
     private final AppProperties appProperties;
     private final JwtUtils jwtUtil;
@@ -35,6 +36,8 @@ public class WebSecurityConfig implements WebMvcConfigurer {
                 .requestMatchers(prefix + "/login").permitAll()
                 .requestMatchers(prefix + "/healthcheck").permitAll()
                 .requestMatchers(prefix + "/swagger-ui/**").permitAll()
+                .requestMatchers(prefix + "/landlord/dashboard/vnpay-result").permitAll()
+                .requestMatchers(prefix + "/landlord/dashboard/vnpay-ipn").permitAll()
                 .requestMatchers("/swagger-ui/**").permitAll()
                 .requestMatchers("/*/api-docs/**").permitAll()
                 .anyRequest().authenticated()

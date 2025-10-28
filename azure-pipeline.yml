@@ -46,6 +46,8 @@ steps:
       -DEXPIRE_REFRESH_TIME=$(EXPIRE_REFRESH_TIME)
       -DREDIS_URL=$(REDIS_URL)
       -DREDIS_TIMEOUT=$(REDIS_TIMEOUT)
+      -DVNPAY.TMNCODE=$(VNPAY.TMNCODE)
+      -DVNPAY.HASHSECRET=$(VNPAY.HASHSECRET)
   env:
     VERSION: $(VERSION)
     DB_URL: $(DB_URL)
@@ -118,6 +120,8 @@ steps:
       --build-arg EXPIRE_REFRESH_TIME=$(EXPIRE_REFRESH_TIME)
       --build-arg REDIS_URL=$(REDIS_URL)
       --build-arg REDIS_TIMEOUT=$(REDIS_TIMEOUT)
+      --build-arg VNPAY.TMNCODE=$(VNPAY.TMNCODE)
+      --build-arg VNPAY.HASHSECRET=$(VNPAY.HASHSECRET)
 
 # Push Docker image after build
 - task: Docker@2

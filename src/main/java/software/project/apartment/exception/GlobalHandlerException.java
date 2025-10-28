@@ -2,6 +2,7 @@ package software.project.apartment.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import software.project.apartment.dto.ResponseObject;
@@ -28,7 +29,7 @@ public class GlobalHandlerException {
         );
     }
 
-    @ExceptionHandler(AuthException.class)
+    @ExceptionHandler({AuthException.class, AuthorizationDeniedException.class})
     public ResponseEntity<ResponseObject> handleAuthException(AuthException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
                 ResponseObject.builder()

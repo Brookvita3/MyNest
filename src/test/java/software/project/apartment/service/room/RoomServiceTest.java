@@ -1,4 +1,4 @@
-package software.project.apartment.service;
+package software.project.apartment.service.room;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -19,8 +19,7 @@ import software.project.apartment.exception.DataNotFound;
 import software.project.apartment.exception.InvalidRequest;
 import software.project.apartment.repository.ContractRepository;
 import software.project.apartment.repository.RoomRepository;
-import software.project.apartment.service.landlord.RoomService;
-import software.project.apartment.service.landlord.RoomFilter;
+import software.project.apartment.dto.room.RoomFilterParam;
 
 import java.lang.reflect.Method;
 import java.time.Instant;
@@ -33,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class LandLordServiceTest {
+public class RoomServiceTest {
 
     @Mock
     private RoomRepository roomRepository;
@@ -68,7 +67,7 @@ public class LandLordServiceTest {
     @DisplayName("Get rooms with filter - status filter")
     @Test
     void getRoomsWithFilter_statusFilter_shouldReturnFilteredRooms() {
-        RoomFilter filter = RoomFilter.builder()
+        RoomFilterParam filter = RoomFilterParam.builder()
                 .status(RoomStatus.AVAILABLE)
                 .build();
 
@@ -85,7 +84,7 @@ public class LandLordServiceTest {
     @DisplayName("Get rooms with filter - price range filter")
     @Test
     void getRoomsWithFilter_priceRangeFilter_shouldReturnFilteredRooms() {
-        RoomFilter filter = RoomFilter.builder()
+        RoomFilterParam filter = RoomFilterParam.builder()
                 .minPrice(500)
                 .maxPrice(1500)
                 .build();
@@ -103,7 +102,7 @@ public class LandLordServiceTest {
     @DisplayName("Get rooms with filter - no matching rooms")
     @Test
     void getRoomsWithFilter_noMatchingRooms_shouldReturnEmptyList() {
-        RoomFilter filter = RoomFilter.builder()
+        RoomFilterParam filter = RoomFilterParam.builder()
                 .status(RoomStatus.OCCUPIED)
                 .build();
 
@@ -143,7 +142,7 @@ public class LandLordServiceTest {
 
         mockContract.setRoom(mockRoom);
 
-        RoomFilter filter = RoomFilter.builder()
+        RoomFilterParam filter = RoomFilterParam.builder()
                 .fromDate(fromDate)
                 .toDate(toDate)
                 .build();
@@ -179,7 +178,7 @@ public class LandLordServiceTest {
     @DisplayName("Get rooms with filter - multiple filters")
     @Test
     void getRoomsWithFilter_multipleFilters_shouldReturnFilteredRooms() {
-        RoomFilter filter = RoomFilter.builder()
+        RoomFilterParam filter = RoomFilterParam.builder()
                 .status(RoomStatus.AVAILABLE)
                 .minArea(20)
                 .maxArea(1500)

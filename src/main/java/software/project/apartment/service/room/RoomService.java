@@ -1,4 +1,4 @@
-package software.project.apartment.service.landlord;
+package software.project.apartment.service.room;
 
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
@@ -8,6 +8,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import software.project.apartment.dto.room.RoomDetailsDTO;
+import software.project.apartment.dto.room.RoomFilterParam;
 import software.project.apartment.dto.room.RoomWithRenterDTO;
 import software.project.apartment.entity.Contract;
 import software.project.apartment.entity.Room;
@@ -28,7 +29,7 @@ public class RoomService {
     private final RoomRepository roomRepository;
     private final ContractRepository contractRepository;
 
-    public List<RoomWithRenterDTO> getRoomsWithFilter(RoomFilter filter) {
+    public List<RoomWithRenterDTO> getRoomsWithFilter(RoomFilterParam filter) {
         Specification<Room> spec = Specification.unrestricted();
 
         if (filter.getRoomId() != null) {
