@@ -4,6 +4,7 @@ trigger:
     include:
       - main
       - azure-pipelines
+      - feature/bill-api
 
 variables:
   - group: be-repo-config       # Non-secret variables
@@ -13,132 +14,131 @@ pool:
   vmImage: 'ubuntu-latest'
 
 steps:
-# 1. Check variables (Unchanged)
-- bash: |
-    echo "DOC_URL: $(DOC_URL)"
-    echo "Expire Access Time: $(EXPIRE_ACCESS_TIME)"
-    echo "Secret Key length: ${#SECRET_KEY}"
-  displayName: "Check Variables"
-  env:
-    EXPIRE_ACCESS_TIME: $(EXPIRE_ACCESS_TIME)
-    SECRET_KEY: $(SECRET_KEY)
+  # 1. Check variables (Unchanged)
+  - bash: |
+      echo "DOC_URL: $(DOC_URL)"
+      echo "Expire Access Time: $(EXPIRE_ACCESS_TIME)"
+      echo "Secret Key length: ${#SECRET_KEY}"
+    displayName: "Check Variables"
+    env:
+      EXPIRE_ACCESS_TIME: $(EXPIRE_ACCESS_TIME)
+      SECRET_KEY: $(SECRET_KEY)
 
-# 2. Build your Spring Boot app with Maven (Unchanged)
-- task: Maven@4
-  displayName: 'Build & Test with Maven'
-  inputs:
-    mavenPomFile: 'pom.xml'
-    mavenOptions: '-Xmx3072m'
-    javaHomeOption: 'JDKVersion'
-    jdkVersionOption: '1.21'
-    jdkArchitectureOption: 'x64'
-    publishJUnitResults: true
-    testResultsFiles: '**/surefire-reports/TEST-*.xml'
-    goals: 'clean package'
-    options: >
-      -DVERSION=$(VERSION)
-      -DDB_URL=$(DB_URL)
-      -DDB_USER=$(DB_USER)
-      -DDB_PASS=$(DB_PASS)
-      -DDOC_URL=$(DOC_URL)
-      -DSECRET_KEY=$(SECRET_KEY)
-      -DEXPIRE_ACCESS_TIME=$(EXPIRE_ACCESS_TIME)
-      -DEXPIRE_REFRESH_TIME=$(EXPIRE_REFRESH_TIME)
-      -DREDIS_URL=$(REDIS_URL)
-      -DREDIS_TIMEOUT=$(REDIS_TIMEOUT)
-      -DVNPAY.TMNCODE=$(VNPAY.TMNCODE)
-      -DVNPAY.HASHSECRET=$(VNPAY.HASHSECRET)
-  env:
-    VERSION: $(VERSION)
-    DB_URL: $(DB_URL)
-    DB_USER: $(DB_USER)
-    DB_PASS: $(DB_PASS)
-    DOC_URL: $(DOC_URL)
-    SECRET_KEY: $(SECRET_KEY)
-    EXPIRE_ACCESS_TIME: $(EXPIRE_ACCESS_TIME)
-    EXPIRE_REFRESH_TIME: $(EXPIRE_REFRESH_TIME)
-    REDIS_URL: $(REDIS_URL)
-    REDIS_TIMEOUT: $(REDIS_TIMEOUT)
+  # 2. Build your Spring Boot app with Maven (Unchanged)
+  - task: Maven@4
+    displayName: 'Build & Test with Maven'
+    inputs:
+      mavenPomFile: 'pom.xml'
+      mavenOptions: '-Xmx3072m'
+      javaHomeOption: 'JDKVersion'
+      jdkVersionOption: '1.21'
+      jdkArchitectureOption: 'x64'
+      publishJUnitResults: true
+      testResultsFiles: '**/surefire-reports/TEST-*.xml'
+      goals: 'clean package'
+      options: >
+        -DVERSION=$(VERSION)
+        -DDB_URL=$(DB_URL)
+        -DDB_USER=$(DB_USER)
+        -DDB_PASS=$(DB_PASS)
+        -DDOC_URL=$(DOC_URL)
+        -DFE_URL=$(FE_LOCAL_URL)
+        -DSECRET_KEY=$(SECRET_KEY)
+        -DEXPIRE_ACCESS_TIME=$(EXPIRE_ACCESS_TIME)
+        -DEXPIRE_REFRESH_TIME=$(EXPIRE_REFRESH_TIME)
+        -DREDIS_URL=$(REDIS_URL)
+        -DREDIS_TIMEOUT=$(REDIS_TIMEOUT)
+    env:
+      VERSION: $(VERSION)
+      DB_URL: $(DB_URL)
+      DB_USER: $(DB_USER)
+      DB_PASS: $(DB_PASS)
+      DOC_URL: $(DOC_URL)
+      FE_URL: $(FE_LOCAL_URL)
+      SECRET_KEY: $(SECRET_KEY)
+      EXPIRE_ACCESS_TIME: $(EXPIRE_ACCESS_TIME)
+      EXPIRE_REFRESH_TIME: $(EXPIRE_REFRESH_TIME)
+      REDIS_URL: $(REDIS_URL)
+      REDIS_TIMEOUT: $(REDIS_TIMEOUT)
 
-# 3. Isolate the final executable JAR
-- task: CopyFiles@2
-  displayName: 'Isolate executable JAR'
-  inputs:
-    SourceFolder: '$(System.DefaultWorkingDirectory)/target'
-    Contents: |
-      *.jar
-      !*.original
-    # Stage the JAR in a clean directory
-    TargetFolder: '$(Build.ArtifactStagingDirectory)'
-    flattenFolders: true
+  # 3. Isolate the final executable JAR
+  - task: CopyFiles@2
+    displayName: 'Isolate executable JAR'
+    inputs:
+      SourceFolder: '$(System.DefaultWorkingDirectory)/target'
+      Contents: |
+        *.jar
+        !*.original
+      # Stage the JAR in a clean directory
+      TargetFolder: '$(Build.ArtifactStagingDirectory)'
+      flattenFolders: true
 
-# 4. *** NEW: Rename the JAR for consistency ***
-# This makes the deployment predictable.
-- bash: |
-    mv $(Build.ArtifactStagingDirectory)/*.jar $(Build.ArtifactStagingDirectory)/app.jar
-  displayName: 'Rename JAR to app.jar'
+  # 4. *** NEW: Rename the JAR for consistency ***
+  # This makes the deployment predictable.
+  - bash: |
+      mv $(Build.ArtifactStagingDirectory)/*.jar $(Build.ArtifactStagingDirectory)/app.jar
+    displayName: 'Rename JAR to app.jar'
 
-# 5. *** REVISED: Deploy using the modern task with an explicit startup command ***
-# # This is the most important fix. We are now telling App Service exactly how to run the JAR.
-# - task: AzureWebApp@1
-#   inputs:
-#     azureSubscription: 'Danh_Azure'
-#     appType: 'webAppLinux'
-#     appName: 'test-mini-apartment-app'
-#     resourceGroupName: 'mini-apartment-app'
-#     package: '$(Build.ArtifactStagingDirectory)/app.jar'
-#     runtimeStack: 'JAVA|21-java21'
+  # 5. *** REVISED: Deploy using the modern task with an explicit startup command ***
+  # # This is the most important fix. We are now telling App Service exactly how to run the JAR.
+  # - task: AzureWebApp@1
+  #   inputs:
+  #     azureSubscription: 'Danh_Azure'
+  #     appType: 'webAppLinux'
+  #     appName: 'test-mini-apartment-app'
+  #     resourceGroupName: 'mini-apartment-app'
+  #     package: '$(Build.ArtifactStagingDirectory)/app.jar'
+  #     runtimeStack: 'JAVA|21-java21'
 
-- task: AzureWebApp@1
-  inputs:
-    azureSubscription: 'Danh_Azure(2e8e20e6-2fab-4075-be10-2435014d9b06)'
-    appType: 'webAppLinux'
-    appName: 'test-mini-apartment-app'
-    resourceGroupName: 'mini-apartment-app'
-    package: '$(Build.ArtifactStagingDirectory)/app.jar'
-    runtimeStack: 'JAVA|21-java21'
+  - task: AzureWebApp@1
+    inputs:
+      azureSubscription: 'Danh_Azure(2e8e20e6-2fab-4075-be10-2435014d9b06)'
+      appType: 'webAppLinux'
+      appName: 'test-mini-apartment-app'
+      resourceGroupName: 'mini-apartment-app'
+      package: '$(Build.ArtifactStagingDirectory)/app.jar'
+      runtimeStack: 'JAVA|21-java21'
 
-# Build Docker image with build args
-- task: Docker@2
-  inputs:
-    containerRegistry: 'dockercontainer-mini-apartment'
-    repository: 'danhcoder23072004/mini-apartment-be'
-    command: 'build'
-    Dockerfile: '**/Dockerfile'
-    buildContext: .
-    tags: |
-      latest
-      $(Build.SourceBranchName)-$(Build.BuildId)
-    arguments: >
-      --build-arg VERSION=$(Build.BuildId)
-      --build-arg DB_URL=$(DB_URL)
-      --build-arg DB_USER=$(DB_USER)
-      --build-arg DB_PASS=$(DB_PASS)
-      --build-arg DOC_URL=$(DOC_URL)
-      --build-arg SECRET_KEY=$(SECRET_KEY)
-      --build-arg EXPIRE_ACCESS_TIME=$(EXPIRE_ACCESS_TIME)
-      --build-arg EXPIRE_REFRESH_TIME=$(EXPIRE_REFRESH_TIME)
-      --build-arg REDIS_URL=$(REDIS_URL)
-      --build-arg REDIS_TIMEOUT=$(REDIS_TIMEOUT)
-      --build-arg VNPAY.TMNCODE=$(VNPAY.TMNCODE)
-      --build-arg VNPAY.HASHSECRET=$(VNPAY.HASHSECRET)
+  # Build Docker image with build args
+  - task: Docker@2
+    inputs:
+      containerRegistry: 'dockercontainer-mini-apartment'
+      repository: 'danhcoder23072004/mini-apartment-be'
+      command: 'build'
+      Dockerfile: '**/Dockerfile'
+      buildContext: .
+      tags: |
+        latest
+        $(Build.SourceBranchName)-$(Build.BuildId)
+      arguments: >
+        --build-arg VERSION=$(Build.BuildId)
+        --build-arg DB_URL=$(DB_URL)
+        --build-arg DB_USER=$(DB_USER)
+        --build-arg DB_PASS=$(DB_PASS)
+        --build-arg DOC_URL=$(DOC_URL)
+        --build-arg FE_URL=$(FE_LOCAL_URL)
+        --build-arg SECRET_KEY=$(SECRET_KEY)
+        --build-arg EXPIRE_ACCESS_TIME=$(EXPIRE_ACCESS_TIME)
+        --build-arg EXPIRE_REFRESH_TIME=$(EXPIRE_REFRESH_TIME)
+        --build-arg REDIS_URL=$(REDIS_URL)
+        --build-arg REDIS_TIMEOUT=$(REDIS_TIMEOUT)
 
-# Push Docker image after build
-- task: Docker@2
-  inputs:
-    containerRegistry: 'dockercontainer-mini-apartment'
-    repository: 'danhcoder23072004/mini-apartment-be'
-    command: 'push'
-    tags: |
-      latest
-      $(Build.SourceBranchName)-$(Build.BuildId)
+  # Push Docker image after build
+  - task: Docker@2
+    inputs:
+      containerRegistry: 'dockercontainer-mini-apartment'
+      repository: 'danhcoder23072004/mini-apartment-be'
+      command: 'push'
+      tags: |
+        latest
+        $(Build.SourceBranchName)-$(Build.BuildId)
+  
+  
 
-
-
-# 6. *** REVISED: Publish the clean, final artifact ***
-# This is good practice and ensures the published artifact matches what was deployed.
-- task: PublishBuildArtifacts@1
-  inputs:
-    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-    ArtifactName: 'drop'
-    publishLocation: 'Container'
+  # 6. *** REVISED: Publish the clean, final artifact ***
+  # This is good practice and ensures the published artifact matches what was deployed.
+  - task: PublishBuildArtifacts@1
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: 'drop'
+      publishLocation: 'Container'
