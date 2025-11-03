@@ -168,7 +168,8 @@ public class BillController {
             String vnp_Amount = request.getParameter("vnp_Amount");
 
             if ("00".equals(vnp_ResponseCode)) {
-                response.sendRedirect(redirectUrl + "/" + vnp_TxnRef);
+                response.sendRedirect(String.format("%s/%s?vnp_TxnRef=%s&vnp_ResponseCode=%s", 
+                    redirectUrl, vnp_TxnRef, vnp_TxnRef, vnp_ResponseCode));
             } else {
                 response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Transaction failed, code: " + vnp_ResponseCode);
             }
