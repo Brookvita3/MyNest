@@ -1,9 +1,11 @@
 package software.project.apartment.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +20,9 @@ import software.project.apartment.service.bill.BillService;
 import software.project.apartment.utils.QRCodeUtils;
 import software.project.apartment.service.payment.VnPayService;
 
+import java.io.IOException;
 import java.time.YearMonth;
+import java.util.Base64;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,6 +36,9 @@ public class BillController {
     private final BillService billService;
     private final VnPayService vnPayService;
     private final QRCodeUtils qrCodeUtils;
+
+    @Value("${vnpay.redirectUrl}")
+    private String redirectUrl;
 
     @PostMapping("/bill")
     //@PreAuthorize("hasRole('ROLE_LANDLORD')")
@@ -110,9 +117,9 @@ public class BillController {
      * @param request HttpServletRequest (injected by Spring)
      * @return PNG image (QR code)
      */
-    @GetMapping(value = "/create-qr-vnpay", produces = MediaType.IMAGE_PNG_VALUE)
+    @GetMapping(value = "/create-qr-vnpay", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ROLE_LANDLORD', 'ROLE_RENTER')")
-    public ResponseEntity<byte[]> createVnPayPaymentQr(
+    public ResponseEntity<Map<String, Object>> createVnPayPaymentQr(
             @RequestParam long amount,
             @RequestParam String vnp_TxnRef,
             HttpServletRequest request) {
@@ -121,12 +128,15 @@ public class BillController {
             String orderInfo = String.format("Thanh toan cho hoa don %s voi so tien : %d", vnp_TxnRef, amount);
 
             String paymentUrl = vnPayService.createPaymentUrl(request, amount, orderInfo, vnp_TxnRef);
-
-            System.out.println("Generated VNPay URL: " + paymentUrl);
-
             byte[] qrCodeImage = qrCodeUtils.generateQrCode(paymentUrl, 300, 300);
 
-            return ResponseEntity.ok(qrCodeImage);
+            String base64Image = Base64.getEncoder().encodeToString(qrCodeImage);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("paymentUrl", paymentUrl);
+            response.put("qrCodeBase64", base64Image);
+
+            return ResponseEntity.ok(response);
 
         } catch (Exception e) {
             log.error("Error when create QR for payment: ", e);
@@ -139,7 +149,7 @@ public class BillController {
      * (Displays result to user)
      */
     @GetMapping("/vnpay-result")
-    public ResponseEntity<ResponseObject> handleVnPayReturn(HttpServletRequest request) {
+    public void handleVnPayReturn(HttpServletRequest request, HttpServletResponse response) throws IOException {
 
         Map<String, String> vnpParams = new HashMap<>();
         Enumeration<String> paramNames = request.getParameterNames();
@@ -158,25 +168,13 @@ public class BillController {
             String vnp_Amount = request.getParameter("vnp_Amount");
 
             if ("00".equals(vnp_ResponseCode)) {
-                return ResponseEntity.status(HttpStatus.OK)
-                        .body(ResponseObject.builder()
-                                .message("Transaction status:")
-                                .data("Transaction successful, order code: " + vnp_TxnRef + ", amount: " + vnp_Amount)
-                                .build());
-
+                response.sendRedirect(String.format("%s/%s?vnp_TxnRef=%s&vnp_ResponseCode=%s", 
+                    redirectUrl, vnp_TxnRef, vnp_TxnRef, vnp_ResponseCode));
             } else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body(ResponseObject.builder()
-                                .message("Transaction status:")
-                                .data("Transaction failed, error code: " + vnp_ResponseCode)
-                                .build());
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Transaction failed, code: " + vnp_ResponseCode);
             }
         } else {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(ResponseObject.builder()
-                            .message("Transaction status:")
-                            .data("Invalid signature!")
-                            .build());
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid signature!");
         }
     }
 

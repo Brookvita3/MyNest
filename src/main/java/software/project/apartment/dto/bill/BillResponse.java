@@ -27,6 +27,7 @@ public class BillResponse {
     private String notes;
     private Instant createdAt;
     private Instant updatedAt;
+    private String billing_code;
 
     /**
      * Maps a Bill entity to this BillResponse DTO.
@@ -67,6 +68,7 @@ public class BillResponse {
                 .totalAmount(bill.getTotalAmount())
                 .notes(bill.getNotes())
                 .createdAt(bill.getCreatedAt())
+                .billing_code(bill.getBillingCode())
                 .updatedAt(bill.getUpdatedAt())
                 .build();
     }
