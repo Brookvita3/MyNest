@@ -111,7 +111,7 @@ steps:
         latest
         $(Build.SourceBranchName)-$(Build.BuildId)
       arguments: >
-        --build-arg VERSION=$(Build.BuildId)
+        --build-arg VERSION=$(VERSION)
         --build-arg DB_URL=$(DB_URL)
         --build-arg DB_USER=$(DB_USER)
         --build-arg DB_PASS=$(DB_PASS)
