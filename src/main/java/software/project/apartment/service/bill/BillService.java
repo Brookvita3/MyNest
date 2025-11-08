@@ -12,6 +12,7 @@ import software.project.apartment.entity.Bill;
 import software.project.apartment.entity.Room;
 import software.project.apartment.enums.BillStatus;
 import software.project.apartment.exception.DataNotFound;
+import software.project.apartment.exception.InvalidRequest;
 import software.project.apartment.repository.BillRepository;
 import software.project.apartment.repository.RoomRepository;
 
@@ -130,6 +131,11 @@ public class BillService {
     public void deleteBill(Long id) {
         if (!billRepository.existsById(id)) {
             throw new DataNotFound("Bill not found with id: " + id);
+        }
+        Bill existed = billRepository.findById(id)
+                .orElseThrow(() -> new DataNotFound("Bill not found with id: " + id));
+        if (existed.getStatus()==BillStatus.PAID) {
+            throw new InvalidRequest("Not allowed to delete bill with id: " + id);
         }
         billRepository.deleteById(id);
     }
