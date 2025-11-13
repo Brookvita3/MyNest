@@ -246,8 +246,14 @@ class BillServiceTest {
 
     @Test
     void testDeleteBill_Success() {
+        // Arrange
+        Bill bill = new Bill();
+        bill.setId(1L);
+        bill.setStatus(BillStatus.UNPAID);
+
         // --- 1. Arrange ---
         when(billRepository.existsById(1L)).thenReturn(true);
+        when(billRepository.findById(1L)).thenReturn(Optional.of(bill));
         doNothing().when(billRepository).deleteById(1L);
 
         // --- 2. Act ---
