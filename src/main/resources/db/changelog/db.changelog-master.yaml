@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/5.create-pricing-tiers-table.yml
   - include:
       file: db/changelog/6.update-bill-table.yml
+  - include:
+      file: db/changelog/7.create-notification-table.yml
