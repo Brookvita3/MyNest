@@ -3,7 +3,7 @@ trigger:
   branches:
     include:
       - main
-      - azure-pipelines
+      - fix-pipeline-env
       - feature/bill-api
 
 variables:
@@ -37,7 +37,7 @@ steps:
       testResultsFiles: '**/surefire-reports/TEST-*.xml'
       goals: 'clean package'
       options: >
-        -DVERSION=$(VERSION)
+        -DAPI_VERSION=$(API_VERSION)
         -DDB_URL=$(DB_URL)
         -DDB_USER=$(DB_USER)
         -DDB_PASS=$(DB_PASS)
@@ -49,7 +49,7 @@ steps:
         -DREDIS_URL=$(REDIS_URL)
         -DREDIS_TIMEOUT=$(REDIS_TIMEOUT)
     env:
-      VERSION: $(VERSION)
+      API_VERSION: $(API_VERSION)
       DB_URL: $(DB_URL)
       DB_USER: $(DB_USER)
       DB_PASS: $(DB_PASS)
@@ -111,7 +111,7 @@ steps:
         latest
         $(Build.SourceBranchName)-$(Build.BuildId)
       arguments: >
-        --build-arg VERSION=$(Build.BuildId)
+        --build-arg API_VERSION=$(API_VERSION)
         --build-arg DB_URL=$(DB_URL)
         --build-arg DB_USER=$(DB_USER)
         --build-arg DB_PASS=$(DB_PASS)
