@@ -54,7 +54,7 @@ public class NotificationController {
                         .build());
     }
 
-    @PutMapping("path/{id}")
+    @PutMapping("{id}")
         @PreAuthorize("hasRole('LANDLORD')")
         public ResponseEntity<ResponseObject> updateNotification(@PathVariable Long id,
                 @RequestBody NotificationRequest request) {
