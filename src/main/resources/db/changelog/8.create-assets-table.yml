@@ -1,30 +1,30 @@
 databaseChangeLog:
   - changeSet:
-    id: 8-create-assets-table
-    author: danh
-    changes:
-      - sql: |
-          create table assets
-          (
-              asset_code            varchar(255)                not null
-                  primary key,
-              asset_name            varchar(255)                not null,
-              asset_type            varchar(255)                not null
-                  constraint assets_asset_type_check
-                      check ((asset_type)::text = ANY
-                            ((ARRAY ['ELECTRICAL_EQUIPMENT'::character varying, 'FURNITURE'::character varying, 'SECURITY'::character varying, 'COMMON_UTILITIES'::character varying])::text[])),
-              commissioning_date    timestamp(6) with time zone not null,
-              created_at            timestamp(6) with time zone,
-              is_common_asset       boolean                     not null,
-              last_maintenance_date timestamp(6) with time zone,
-              status                varchar(255)                not null
-                  constraint assets_status_check
-                      check ((status)::text = ANY
-                            ((ARRAY ['IN_USE'::character varying, 'BROKEN'::character varying, 'LIQUIDATED'::character varying])::text[])),
-              room_id               integer
-                  constraint fknetab8erpxdgdle27ywjpblp1
-                      references rooms
-          );
-      - rollback:
+      id: 8-create-assets-table
+      author: danh
+      changes:
         - sql: |
-            drop table if exists assets;
+            create table if not exists assets
+            (
+                asset_code            varchar(255)                not null
+                    primary key,
+                asset_name            varchar(255)                not null,
+                asset_type            varchar(255)                not null
+                    constraint assets_asset_type_check
+                        check ((asset_type)::text = ANY
+                              ((ARRAY ['ELECTRICAL_EQUIPMENT'::character varying, 'FURNITURE'::character varying, 'SECURITY'::character varying, 'COMMON_UTILITIES'::character varying])::text[])),
+                commissioning_date    timestamp(6) with time zone not null,
+                created_at            timestamp(6) with time zone,
+                is_common_asset       boolean                     not null,
+                last_maintenance_date timestamp(6) with time zone,
+                status                varchar(255)                not null
+                    constraint assets_status_check
+                        check ((status)::text = ANY
+                              ((ARRAY ['IN_USE'::character varying, 'BROKEN'::character varying, 'LIQUIDATED'::character varying])::text[])),
+                room_id               integer
+                    constraint fknetab8erpxdgdle27ywjpblp1
+                        references rooms
+            );
+        - rollback:
+          - sql: |
+              drop table if exists assets;
