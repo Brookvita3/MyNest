@@ -33,6 +33,19 @@ public class NotificationService {
                 .toList();
     }
 
+    public void updateNotification(Long id, NotificationRequest request) {
+        Notification notification = notificationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Notification not found with id: " + id));
+
+        notification.setTitle(request.getTitle());
+        notification.setContent(request.getContent());
+        notification.setSender(request.getSender());
+        notification.setUrgent(request.getUrgent() != null ? request.getUrgent() : false);
+        notification.setScope(request.getScope());
+
+        notificationRepository.save(notification);
+    }
+
     public void deleteNotificationById(Long id) {
         if (!notificationRepository.existsById(id)) {
             throw new RuntimeException("Notification not found with id: " + id);
