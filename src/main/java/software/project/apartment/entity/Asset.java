@@ -35,9 +35,9 @@ import software.project.apartment.enums.AssetType;
 @Builder
 @EntityListeners(AuditingEntityListener.class)
 public class Asset {
-    // @GeneratedValue(strategy = GenerationType.UUID)
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "asset_code", length = 255)
     private String assetCode;
 
     @Column(nullable = false)
@@ -56,6 +56,9 @@ public class Asset {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private AssetStatus status;
+
+    @Column(name = "is_common_asset", nullable = false)
+    private Boolean isCommonAsset;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "room_id")
