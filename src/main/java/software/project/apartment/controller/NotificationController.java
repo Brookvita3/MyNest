@@ -1,7 +1,10 @@
 package software.project.apartment.controller;
 
+import java.util.UUID;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -73,6 +76,18 @@ public class NotificationController {
         return ResponseEntity.ok().body(
                 ResponseObject.builder()
                         .message("Xóa thông báo thành công")
+                        .data(null)
+                        .build());
+    }
+
+    @PutMapping("/{id}/mark-as-read")
+    @PreAuthorize("hasRole('RENTER') or hasRole('LANDLORD')")
+    public ResponseEntity<ResponseObject> markNotificationAsRead(@PathVariable Long id, Authentication authentication) {
+        UUID userId = UUID.fromString(authentication.getName());
+        notificationService.markAsRead(id, userId);
+        return ResponseEntity.ok().body(
+                ResponseObject.builder()
+                        .message("Đánh dấu thông báo đã đọc thành công")
                         .data(null)
                         .build());
     }

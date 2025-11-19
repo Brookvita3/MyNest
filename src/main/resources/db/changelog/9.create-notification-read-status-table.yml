@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: 9-create-notification-read-status-table
+      author: danh
+      changes:
+        - createTable:
+            tableName: notification_read_status
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: notification_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: read_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: notification_read_status
+            baseColumnNames: notification_id
+            constraintName: fk_read_status_notification
+            referencedTableName: notifications
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: notification_read_status
+            baseColumnNames: user_id
+            constraintName: fk_read_status_user
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addUniqueConstraint:
+            tableName: notification_read_status
+            columnNames: notification_id, user_id
+            constraintName: uk_notification_user
