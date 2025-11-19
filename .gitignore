@@ -36,3 +36,5 @@ build/
 
 ### openapi
 .openapi/
+
+Mini_Apartment_Management_API.postman_collection.json

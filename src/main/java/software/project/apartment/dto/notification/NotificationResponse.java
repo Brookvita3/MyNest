@@ -1,5 +1,8 @@
 package software.project.apartment.dto.notification;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,6 +19,8 @@ public class NotificationResponse {
     private Boolean urgent;
     private String scope;
     private String createdAt;
+    private List<Integer> floorIds;
+    private String readAt; // Timestamp when user read the notification (null if unread)
 
     public static NotificationResponse fromEntity(Notification notification) {
         NotificationResponse response = new NotificationResponse();
@@ -26,6 +31,11 @@ public class NotificationResponse {
         response.setUrgent(notification.getUrgent());
         response.setScope(notification.getScope());
         response.setCreatedAt(notification.getCreatedAt().toString());
+        if (notification.getFloors() != null) {
+            response.setFloorIds(notification.getFloors().stream()
+                    .map(floor -> floor.getId())
+                    .collect(Collectors.toList()));
+        }
         return response;
     }
 

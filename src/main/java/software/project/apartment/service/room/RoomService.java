@@ -1,33 +1,37 @@
 package software.project.apartment.service.room;
 
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import software.project.apartment.dto.room.RoomDetailsDTO;
 import software.project.apartment.dto.room.RoomFilterParam;
 import software.project.apartment.dto.room.RoomWithRenterDTO;
 import software.project.apartment.entity.Contract;
+import software.project.apartment.entity.Floor;
 import software.project.apartment.entity.Room;
 import software.project.apartment.enums.RoomStatus;
 import software.project.apartment.exception.DataNotFound;
 import software.project.apartment.exception.InvalidRequest;
 import software.project.apartment.repository.ContractRepository;
+import software.project.apartment.repository.FloorRepository;
 import software.project.apartment.repository.RoomRepository;
-
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class RoomService {
     private final RoomRepository roomRepository;
     private final ContractRepository contractRepository;
+    private final FloorRepository floorRepository;
 
     public List<RoomWithRenterDTO> getRoomsWithFilter(RoomFilterParam filter) {
         Specification<Room> spec = Specification.unrestricted();
@@ -113,7 +117,7 @@ public class RoomService {
 
         return RoomWithRenterDTO.builder()
                 .id(room.getId())
-                .floor(room.getFloor())
+                .floorId(room.getFloor() != null ? room.getFloor().getId() : null)
                 .area(room.getArea())
                 .status(room.getStatus())
                 .type(room.getType())
@@ -129,7 +133,7 @@ public class RoomService {
 
         return RoomDetailsDTO.builder()
                         .id(room.getId())
-                        .floor(room.getFloor())
+                        .floorId(room.getFloor() != null ? room.getFloor().getId() : null)
                         .area(room.getArea())
                         .status(room.getStatus())
                         .type(room.getType())
@@ -153,9 +157,16 @@ public class RoomService {
             throw new InvalidRequest("Area must be a positive value.");
         }
 
+        // Fetch Floor entity by floorId
+        Floor floor = null;
+        if (roomDetailsDTO.getFloorId() != null) {
+            floor = floorRepository.findById(roomDetailsDTO.getFloorId())
+                    .orElseThrow(() -> new DataNotFound("Floor not found with id: " + roomDetailsDTO.getFloorId()));
+        }
+
         Room room = Room.builder()
                 .id(roomDetailsDTO.getId())
-                .floor(roomDetailsDTO.getFloor())
+                .floor(floor)
                 .area(roomDetailsDTO.getArea())
                 .status(roomDetailsDTO.getStatus())
                 .type(roomDetailsDTO.getType())
@@ -168,7 +179,7 @@ public class RoomService {
 
         return RoomDetailsDTO.builder()
                 .id(savedRoom.getId())
-                .floor(savedRoom.getFloor())
+                .floorId(savedRoom.getFloor() != null ? savedRoom.getFloor().getId() : null)
                 .area(savedRoom.getArea())
                 .status(savedRoom.getStatus())
                 .type(savedRoom.getType())
@@ -180,7 +191,13 @@ public class RoomService {
         Room room = roomRepository.findById(id)
                 .orElseThrow(() -> new DataNotFound("Room not found with id: " + id));
 
-        room.setFloor(roomDetailsDTO.getFloor());
+        // Fetch Floor entity by floorId if provided
+        if (roomDetailsDTO.getFloorId() != null) {
+            Floor floor = floorRepository.findById(roomDetailsDTO.getFloorId())
+                    .orElseThrow(() -> new DataNotFound("Floor not found with id: " + roomDetailsDTO.getFloorId()));
+            room.setFloor(floor);
+        }
+
         room.setArea(roomDetailsDTO.getArea());
         room.setStatus(roomDetailsDTO.getStatus());
         room.setType(roomDetailsDTO.getType());
@@ -192,7 +209,7 @@ public class RoomService {
 
         return RoomDetailsDTO.builder()
                 .id(updatedRoom.getId())
-                .floor(updatedRoom.getFloor())
+                .floorId(updatedRoom.getFloor() != null ? updatedRoom.getFloor().getId() : null)
                 .area(updatedRoom.getArea())
                 .status(updatedRoom.getStatus())
                 .type(updatedRoom.getType())

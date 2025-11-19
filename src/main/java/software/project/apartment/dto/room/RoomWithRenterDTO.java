@@ -1,13 +1,13 @@
 package software.project.apartment.dto.room;
 
+import java.time.Instant;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import software.project.apartment.enums.RoomStatus;
 import software.project.apartment.enums.RoomType;
-
-import java.time.Instant;
 
 @Data
 @AllArgsConstructor
@@ -16,7 +16,7 @@ import java.time.Instant;
 public class RoomWithRenterDTO {
 
     private Integer id;
-    private Integer floor;
+    private Integer floorId;
     private Integer area;
     private RoomStatus status;
     private RoomType type;

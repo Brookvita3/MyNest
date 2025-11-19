@@ -13,7 +13,7 @@ import software.project.apartment.enums.RoomType;
 @Builder
 public class RoomDetailsDTO {
     private Integer id;
-    private Integer floor;
+    private Integer floorId;
     private Integer area;
     private RoomStatus status;
     private RoomType type;

@@ -1,5 +1,6 @@
 package software.project.apartment.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -12,4 +13,5 @@ import software.project.apartment.entity.NotificationReadStatus;
 public interface NotificationReadStatusRepository extends JpaRepository<NotificationReadStatus, Long> {
     Optional<NotificationReadStatus> findByNotificationIdAndUserId(Long notificationId, UUID userId);
     boolean existsByNotificationIdAndUserId(Long notificationId, UUID userId);
+    List<NotificationReadStatus> findByUserId(UUID userId);
 }
