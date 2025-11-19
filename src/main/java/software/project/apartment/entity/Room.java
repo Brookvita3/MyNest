@@ -1,8 +1,19 @@
 package software.project.apartment.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Positive;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import software.project.apartment.enums.RoomStatus;
 import software.project.apartment.enums.RoomType;
 
@@ -18,7 +29,10 @@ public class Room {
 
     @Id
     private Integer id;
-    private Integer floor;
+
+    @ManyToOne
+    @JoinColumn(name = "floor_id", nullable = false)
+    private Floor floor;
 
     @Enumerated(EnumType.STRING)
     private RoomStatus status;

@@ -1,26 +1,5 @@
 package software.project.apartment.service.room;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentMatchers;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.jpa.domain.Specification;
-import software.project.apartment.dto.room.RoomWithRenterDTO;
-import software.project.apartment.entity.Contract;
-import software.project.apartment.entity.Room;
-import software.project.apartment.entity.User;
-import software.project.apartment.enums.RoomStatus;
-import software.project.apartment.enums.RoomType;
-import software.project.apartment.exception.DataNotFound;
-import software.project.apartment.exception.InvalidRequest;
-import software.project.apartment.repository.ContractRepository;
-import software.project.apartment.repository.RoomRepository;
-import software.project.apartment.dto.room.RoomFilterParam;
-
 import java.lang.reflect.Method;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -28,8 +7,40 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
+import static org.mockito.ArgumentMatchers.anyInt;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.jpa.domain.Specification;
+
+import software.project.apartment.dto.room.RoomFilterParam;
+import software.project.apartment.dto.room.RoomWithRenterDTO;
+import software.project.apartment.entity.Contract;
+import software.project.apartment.entity.Floor;
+import software.project.apartment.entity.Room;
+import software.project.apartment.entity.User;
+import software.project.apartment.enums.RoomStatus;
+import software.project.apartment.enums.RoomType;
+import software.project.apartment.exception.DataNotFound;
+import software.project.apartment.exception.InvalidRequest;
+import software.project.apartment.repository.ContractRepository;
+import software.project.apartment.repository.FloorRepository;
+import software.project.apartment.repository.RoomRepository;
 
 @ExtendWith(MockitoExtension.class)
 public class RoomServiceTest {
@@ -40,14 +51,23 @@ public class RoomServiceTest {
     @Mock
     private ContractRepository contractRepository;
 
+    @Mock
+    private FloorRepository floorRepository;
+
     @InjectMocks
     private RoomService roomService;
 
     private Room mockRoom;
     private Contract mockContract;
+    private Floor mockFloor;
 
     @BeforeEach
     void setUp() {
+        mockFloor = Floor.builder()
+                .id(1)
+                .floorName("Tầng 1")
+                .build();
+
         mockContract = Contract.builder()
                 .endDate(Instant.now().plusMillis(1000))
                 .user(null)  // Assume no renter for this test
@@ -55,7 +75,7 @@ public class RoomServiceTest {
 
         mockRoom = Room.builder()
                 .id(101)
-                .floor(1)
+                .floor(mockFloor)
                 .area(25)
                 .status(RoomStatus.AVAILABLE)
                 .type(RoomType.STANDARD)
@@ -122,6 +142,11 @@ public class RoomServiceTest {
         Instant fromDate = now.minus(1, ChronoUnit.DAYS);
         Instant toDate = now.plus(1, ChronoUnit.DAYS);
 
+        Floor testFloor = Floor.builder()
+                .id(2)
+                .floorName("Tầng 2")
+                .build();
+
         Contract mockContract = Contract.builder()
                 .endDate(now)
                 .user(User.builder()
@@ -133,7 +158,7 @@ public class RoomServiceTest {
         Room mockRoom = Room.builder()
                 .id(1)
                 .area(30)
-                .floor(2)
+                .floor(testFloor)
                 .status(RoomStatus.OCCUPIED)
                 .type(RoomType.STANDARD)
                 .price(1000)
@@ -184,9 +209,14 @@ public class RoomServiceTest {
                 .maxArea(1500)
                 .build();
 
+        Floor floor3 = Floor.builder()
+                .id(3)
+                .floorName("Tầng 3")
+                .build();
+
         Room mockRoom2 = Room.builder()
                 .id(202)
-                .floor(3)
+                .floor(floor3)
                 .area(30)
                 .status(RoomStatus.AVAILABLE)
                 .type(RoomType.DELUXE)
