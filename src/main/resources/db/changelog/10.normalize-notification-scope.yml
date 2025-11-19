@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 10-1-normalize-notification-scope
+      author: copilot
+      changes:
+        - sql:
+            comment: "Replace legacy ALL scopes with BUILDING to align with NotificationScope enum"
+            sql: |
+              UPDATE notifications
+              SET scope = 'BUILDING'
+              WHERE scope = 'ALL';
+      rollback:
+        - sql:
+            sql: |
+              UPDATE notifications
+              SET scope = 'ALL'
+              WHERE scope = 'BUILDING'
+                AND room_id IS NULL
+                AND NOT EXISTS (
+                  SELECT 1 FROM notification_floors nf
+                  WHERE nf.notification_id = notifications.id
+                );

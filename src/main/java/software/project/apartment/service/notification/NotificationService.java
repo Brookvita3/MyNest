@@ -25,6 +25,7 @@ import software.project.apartment.repository.NotificationRepository;
 import software.project.apartment.repository.RoomRepository;
 import software.project.apartment.repository.UserRepository;
 
+@SuppressWarnings("null")
 @Service
 @RequiredArgsConstructor
 public class NotificationService {
@@ -50,18 +51,19 @@ public class NotificationService {
         List<Floor> allFloors = floorRepository.findAll();
         Notification notification = FloorNotificationRequest.toEntity(request, allFloors);
         Notification savedNotification = notificationRepository.save(notification);
-        
+
         // Get all rooms in the building
         List<Room> allRooms = roomRepository.findAll();
         List<Integer> roomIds = allRooms.stream().map(Room::getId).toList();
-        
+
         // Get all active contracts for these rooms
         List<Contract> activeContracts = contractRepository.findActiveContractsByRoomIds(roomIds);
-        
+
         // Create NotificationReadStatus for each renter
         for (Contract contract : activeContracts) {
             User user = contract.getUser();
-            if (user != null && !readStatusRepository.existsByNotificationIdAndUserId(savedNotification.getId(), user.getId())) {
+            if (user != null
+                    && !readStatusRepository.existsByNotificationIdAndUserId(savedNotification.getId(), user.getId())) {
                 NotificationReadStatus readStatus = NotificationReadStatus.builder()
                         .notification(savedNotification)
                         .user(user)
@@ -77,22 +79,23 @@ public class NotificationService {
         // Create notification for specific floor
         Floor floor = floorRepository.findById(floorId)
                 .orElseThrow(() -> new RuntimeException("Floor not found with id: " + floorId));
-        
+
         List<Floor> floors = List.of(floor);
         Notification notification = FloorNotificationRequest.toEntity(request, floors);
         Notification savedNotification = notificationRepository.save(notification);
-        
+
         // Get all rooms on this floor
         List<Room> roomsOnFloor = roomRepository.findAllByFloorId(floorId);
         List<Integer> roomIds = roomsOnFloor.stream().map(Room::getId).toList();
-        
+
         // Get all active contracts for these rooms
         List<Contract> activeContracts = contractRepository.findActiveContractsByRoomIds(roomIds);
-        
+
         // Create NotificationReadStatus for each renter on this floor
         for (Contract contract : activeContracts) {
             User user = contract.getUser();
-            if (user != null && !readStatusRepository.existsByNotificationIdAndUserId(savedNotification.getId(), user.getId())) {
+            if (user != null
+                    && !readStatusRepository.existsByNotificationIdAndUserId(savedNotification.getId(), user.getId())) {
                 NotificationReadStatus readStatus = NotificationReadStatus.builder()
                         .notification(savedNotification)
                         .user(user)
@@ -108,25 +111,26 @@ public class NotificationService {
         // Find the room and its floor
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(() -> new RuntimeException("Room not found with id: " + roomId));
-        
+
         Floor floor = room.getFloor();
         if (floor == null) {
             throw new RuntimeException("Room " + roomId + " is not assigned to any floor");
         }
-        
+
         // Create notification for this room's floor
         List<Floor> floors = List.of(floor);
         Notification notification = RoomNotificationRequest.toEntity(request, floors);
         notification.setRoom(room); // Set the room for ROOM scope
         Notification savedNotification = notificationRepository.save(notification);
-        
+
         // Get active contract for this specific room
         List<Contract> activeContracts = contractRepository.findActiveContractsByRoomIds(List.of(roomId));
-        
+
         // Create NotificationReadStatus for the renter of this room
         for (Contract contract : activeContracts) {
             User user = contract.getUser();
-            if (user != null && !readStatusRepository.existsByNotificationIdAndUserId(savedNotification.getId(), user.getId())) {
+            if (user != null
+                    && !readStatusRepository.existsByNotificationIdAndUserId(savedNotification.getId(), user.getId())) {
                 NotificationReadStatus readStatus = NotificationReadStatus.builder()
                         .notification(savedNotification)
                         .user(user)
@@ -179,11 +183,19 @@ public class NotificationService {
     public void markAsRead(Long notificationId, UUID userId) {
         Notification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new RuntimeException("Notification not found with id: " + notificationId));
-        
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
 
-        if (readStatusRepository.existsByNotificationIdAndUserId(notificationId, userId)) {
+        NotificationReadStatus existingStatus = readStatusRepository
+                .findByNotificationIdAndUserId(notificationId, userId)
+                .orElse(null);
+
+        if (existingStatus != null) {
+            if (existingStatus.getReadAt() == null) {
+                existingStatus.setReadAt(Instant.now());
+                readStatusRepository.save(existingStatus);
+            }
             return;
         }
 
@@ -192,7 +204,10 @@ public class NotificationService {
                 .user(user)
                 .readAt(Instant.now())
                 .build();
-        
+
+        if (readStatus == null) {
+            throw new IllegalStateException("Failed to build NotificationReadStatus");
+        }
         readStatusRepository.save(readStatus);
     }
 
@@ -203,26 +218,26 @@ public class NotificationService {
     public List<NotificationResponse> getNotificationsForRenter(UUID userId) {
         // Find active contracts for this renter
         List<Contract> activeContracts = contractRepository.findActiveContractsByUserId(userId);
-        
+
         if (activeContracts.isEmpty()) {
             return new ArrayList<>();
         }
-        
+
         // Get all notifications that have a NotificationReadStatus entry for this user
         // This ensures the renter only sees notifications sent to their floor(s)
         List<NotificationReadStatus> readStatuses = readStatusRepository.findByUserId(userId);
-        
+
         List<NotificationResponse> notificationResponses = new ArrayList<>();
         for (NotificationReadStatus readStatus : readStatuses) {
             Notification notification = readStatus.getNotification();
             NotificationResponse response = NotificationResponse.fromEntity(notification);
-            
+
             // Add read status information
             response.setReadAt(readStatus.getReadAt() != null ? readStatus.getReadAt().toString() : null);
-            
+
             notificationResponses.add(response);
         }
-        
+
         return notificationResponses;
     }
 }
