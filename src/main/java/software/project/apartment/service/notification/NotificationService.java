@@ -117,6 +117,7 @@ public class NotificationService {
         // Create notification for this room's floor
         List<Floor> floors = List.of(floor);
         Notification notification = RoomNotificationRequest.toEntity(request, floors);
+        notification.setRoom(room); // Set the room for ROOM scope
         Notification savedNotification = notificationRepository.save(notification);
         
         // Get active contract for this specific room

@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import software.project.apartment.entity.Notification;
+import software.project.apartment.enums.NotificationScope;
 
 @Data
 @NoArgsConstructor
@@ -17,9 +18,10 @@ public class NotificationResponse {
     private String content;
     private String sender;
     private Boolean urgent;
-    private String scope;
+    private NotificationScope scope;
     private String createdAt;
     private List<Integer> floorIds;
+    private Integer roomId; // Room ID for ROOM scope notifications
     private String readAt; // Timestamp when user read the notification (null if unread)
 
     public static NotificationResponse fromEntity(Notification notification) {
@@ -35,6 +37,9 @@ public class NotificationResponse {
             response.setFloorIds(notification.getFloors().stream()
                     .map(floor -> floor.getId())
                     .collect(Collectors.toList()));
+        }
+        if (notification.getRoom() != null) {
+            response.setRoomId(notification.getRoom().getId());
         }
         return response;
     }

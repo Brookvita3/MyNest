@@ -61,8 +61,12 @@
 --     content    text                                               not null,
 --     sender     varchar(100)                                       not null,
 --     urgent     boolean                  default false             not null,
---     scope      text                                               not null,
---     created_at timestamp with time zone default CURRENT_TIMESTAMP not null
+--     scope      varchar(50)                                        not null,
+--     created_at timestamp with time zone default CURRENT_TIMESTAMP not null,
+--     room_id    integer
+--         constraint fk_notification_room
+--             references rooms
+--             on delete set null
 -- );
 
 

@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import software.project.apartment.entity.Floor;
 import software.project.apartment.entity.Notification;
+import software.project.apartment.enums.NotificationScope;
 
 @Data
 @Builder
@@ -14,7 +15,7 @@ public class RoomNotificationRequest {
     private String content;
     private String sender;
     private Boolean urgent;
-    private String scope;
+    private NotificationScope scope;
 
     public static Notification toEntity(RoomNotificationRequest request, List<Floor> floors) {
         Notification notification = new Notification();
