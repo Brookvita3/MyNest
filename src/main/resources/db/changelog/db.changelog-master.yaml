@@ -17,3 +17,5 @@ databaseChangeLog:
       file: db/changelog/8.create-assets-table.yml
   - include:
       file: db/changelog/9.create-floors-and-notification-tracking.yml
+  - include:
+      file: db/changelog/10.normalize-notification-scope.yml
