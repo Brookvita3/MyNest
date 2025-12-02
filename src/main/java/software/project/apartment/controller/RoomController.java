@@ -21,7 +21,7 @@ public class RoomController {
     private final RoomService roomService;
 
     @GetMapping("/rooms")
-    @PreAuthorize("hasRole('ROLE_LANDLORD')")
+//    @PreAuthorize("hasRole('ROLE_LANDLORD')")
     public ResponseEntity<ResponseObject> getAllRoomWithRenter(
             @RequestParam(required = false) Integer roomId,
             @RequestParam(required = false) RoomStatus status,
@@ -53,7 +53,7 @@ public class RoomController {
     }
 
     @GetMapping("/rooms/{id}")
-    @PreAuthorize("hasRole('ROLE_LANDLORD')")
+//    @PreAuthorize("hasRole('ROLE_LANDLORD')")
     public ResponseEntity<ResponseObject> getRoomDetailById(@PathVariable Integer id) {
         return ResponseEntity.status(HttpStatus.OK)
             .body(ResponseObject.builder()

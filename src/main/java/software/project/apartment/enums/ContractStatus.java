@@ -2,5 +2,7 @@ package software.project.apartment.enums;
 
 public enum ContractStatus {
     ACTIVE,
-    INACTIVE
+    // INACTIVE,
+    PENDING,
+    REJECTED,
 }

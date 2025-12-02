@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: 11-1-update-contract-table
+      author: danh
+      changes:
+        - dropColumn:
+            tableName: contracts
+            columnName: rental_term
+        - dropColumn:
+            tableName: contracts
+            columnName: room_status
+        - dropColumn:
+            tableName: contracts
+            columnName: room_price
+        - dropColumn:
+            tableName: contracts
+            columnName: contract_term
+        - addColumn:
+            tableName: contracts
+            columns:
+              - column:
+                  name: email
+                  type: varchar(150)
+              - column:
+                  name: note
+                  type: varchar(1000)
+        - addNotNullConstraint:
+            tableName: contracts
+            columnName: room_id
+            columnDataType: integer
+      rollback:
+        - dropNotNullConstraint:
+            tableName: contracts
+            columnName: room_id
+            columnDataType: integer
+        - dropColumn:
+            tableName: contracts
+            columnName: email
+        - dropColumn:
+            tableName: contracts
+            columnName: note
+        - addColumn:
+            tableName: contracts
+            columns:
+              - column:
+                  name: room_status
+                  type: varchar(50)
+              - column:
+                  name: room_price
+                  type: integer
+              - column:
+                  name: contract_term
+                  type: text
+        - addColumn:
+            tableName: contracts
+            columns:
+              - column:
+                  name: rental_term
+                  type: varchar(50)

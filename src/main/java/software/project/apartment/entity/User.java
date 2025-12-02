@@ -1,12 +1,15 @@
 package software.project.apartment.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
-import software.project.apartment.enums.Role;
-import software.project.apartment.enums.Sex;
-
 import java.time.Instant;
 import java.util.UUID;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import software.project.apartment.enums.Role;
 
 @Entity
 @Table(name = "users")
@@ -24,11 +27,10 @@ public class User {
     private String password;
     private String citizenId;
     private String email;
+    private String address;
 
     @Enumerated(EnumType.STRING)
     private Role role;
-    @Enumerated(EnumType.STRING)
-    private Sex sex;
 
     private String phoneNumber;
     private String firstName;

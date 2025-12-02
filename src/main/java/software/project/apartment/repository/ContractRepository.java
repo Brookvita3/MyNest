@@ -9,6 +9,7 @@ import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
 
 import software.project.apartment.entity.Contract;
+import software.project.apartment.enums.ContractStatus;
 
 @Repository
 public interface ContractRepository extends JpaRepository<Contract, UUID> {
@@ -19,4 +20,8 @@ public interface ContractRepository extends JpaRepository<Contract, UUID> {
     
     @Query("SELECT c FROM Contract c WHERE c.user.id = :userId AND c.endDate > CURRENT_TIMESTAMP")
     List<Contract> findActiveContractsByUserId(UUID userId);
+
+    List<Contract> findByStatus(ContractStatus status);
+
+    List<Contract> findByLesseeCitizenId(String citizenId);
 }
