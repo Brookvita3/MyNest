@@ -1,6 +1,7 @@
 package software.project.apartment.dto.room;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,7 +22,7 @@ public class RoomWithRenterDTO {
     private RoomStatus status;
     private RoomType type;
     private Integer price;
-    private Instant dateExp;
+    private LocalDate dateExp;
 
     private String renterFullName;
 

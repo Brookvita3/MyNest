@@ -1,6 +1,7 @@
 package software.project.apartment.service.room;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -106,7 +107,7 @@ public class RoomService {
     private RoomWithRenterDTO mapToRoomWithRenterDTO(Room room) {
         var contract = room.getContract();
         String renterFullName = null;
-        Instant dateExp = null;
+        LocalDate dateExp = null;
         if (contract != null) {
             var user = contract.getUser();
             if (user != null) {

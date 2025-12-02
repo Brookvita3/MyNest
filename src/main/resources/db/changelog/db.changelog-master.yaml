@@ -19,3 +19,7 @@ databaseChangeLog:
       file: db/changelog/9.create-floors-and-notification-tracking.yml
   - include:
       file: db/changelog/10.normalize-notification-scope.yml
+  - include:
+      file: db/changelog/11.update-contract-table.yml
+  - include:
+      file: db/changelog/12.update-user-and-contract-landlord.yml

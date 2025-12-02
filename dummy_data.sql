@@ -11,32 +11,32 @@
 --     first_name   varchar(100),
 --     last_name    varchar(100),
 --     created_at   timestamp,
---     citizen_id   varchar(255)
+--     citizen_id   varchar(255),
+--     address      varchar(255)
 -- );
 
 -- create table contracts
 -- (
---     id                uuid not null
+--     id                uuid    not null
 --         primary key,
---     user_id           uuid,
---     room_id           integer,
+--     lessee_id         uuid,
+--     room_id           integer not null,
 --     start_date        timestamp,
 --     end_date          timestamp,
 --     image             text,
---     contract_term     text,
---     rental_term       varchar(50),
 --     status            varchar(50),
---     lessor_name       varchar(255),
---     lessor_citizen_id varchar(50),
---     lessor_phone      varchar(20),
---     lessor_address    varchar(255),
 --     lessee_name       varchar(255),
 --     lessee_citizen_id varchar(50),
 --     lessee_phone      varchar(20),
 --     lessee_address    varchar(255),
 --     room_name         varchar(100),
---     room_status       varchar(50),
---     room_price        integer
+--     email             varchar(150),
+--     note              varchar(1000),
+--     landlord_id       uuid
+--         constraint fk_contracts_landlord
+--             references users,
+--     lessee_first_name varchar(120),
+--     lessee_last_name  varchar(120)
 -- );
 
 
@@ -178,13 +178,13 @@
 
 
 -- Insert data vào bảng users
-INSERT INTO users (id, username, password, email, role, sex, phone_number, first_name, last_name, created_at, citizen_id) VALUES
-('00000000-0000-0000-0000-000000000000', 'admin', 'admin123', 'admin@example.com', 'ADMIN', 'MALE', '0123456789', 'John', 'Smith', '2025-10-16 02:10:32.252652', '123456789'),
-('11111111-1111-1111-1111-111111111111', 'landlord1', 'pass123', 'landlord1@example.com', 'LANDLORD', 'MALE', '0123456789', 'John', 'Doe', '2025-10-16 02:10:32.252652', '123456789'),
-('22222222-2222-2222-2222-222222222222', 'renter1', 'pass123', 'renter1@example.com', 'RENTER', 'FEMALE', '0987654321', 'Jane', 'Smith', '2025-10-16 02:10:32.252652', '987654321'),
-('33333333-3333-3333-3333-333333333333', 'renter2', 'pass123', 'renter2@example.com', 'RENTER', 'MALE', '0111222333', 'Mark', 'Brown', '2025-10-16 02:10:32.252652', '111222333'),
-('44444444-4444-4444-4444-444444444444', 'renter3', 'pass123', 'renter3@example.com', 'RENTER', 'FEMALE', '0444555666', 'Lucy', 'Taylor', '2025-10-16 02:10:32.252652', '444555666'),
-('55555555-5555-5555-5555-555555555555', 'renter4', 'pass123', 'renter4@example.com', 'RENTER', 'MALE', '0777888999', 'Tom', 'Wilson', '2025-10-16 02:10:32.252652', '777888999');
+INSERT INTO users (id, username, password, email, role, sex, phone_number, first_name, last_name, created_at, citizen_id, address) VALUES
+-- ('00000000-0000-0000-0000-000000000000', 'admin', 'admin123', 'admin@example.com', 'ADMIN', 'MALE', '0123456789', 'John', 'Smith', '2025-10-16 02:10:32.252652', '123456789', '123 Admin St'),
+('11111111-1111-1111-1111-111111111111', 'landlord1', 'pass123', 'landlord1@example.com', 'LANDLORD', 'MALE', '0123456789', 'John', 'Doe', '2025-10-16 02:10:32.252652', '123456789', '456 Landlord Ave'),
+('22222222-2222-2222-2222-222222222222', 'renter1', 'pass123', 'renter1@example.com', 'RENTER', 'FEMALE', '0987654321', 'Jane', 'Smith', '2025-10-16 02:10:32.252652', '987654321', '789 Renter Rd'),
+('33333333-3333-3333-3333-333333333333', 'renter2', 'pass123', 'renter2@example.com', 'RENTER', 'MALE', '0111222333', 'Mark', 'Brown', '2025-10-16 02:10:32.252652', '111222333', '101 Renter Ln'),
+('44444444-4444-4444-4444-444444444444', 'renter3', 'pass123', 'renter3@example.com', 'RENTER', 'FEMALE', '0444555666', 'Lucy', 'Taylor', '2025-10-16 02:10:32.252652', '444555666', '202 Renter Blvd'),
+('55555555-5555-5555-5555-555555555555', 'renter4', 'pass123', 'renter4@example.com', 'RENTER', 'MALE', '0777888999', 'Tom', 'Wilson', '2025-10-16 02:10:32.252652', '777888999', '303 Renter Ct');
 
 
 -- Insert data vào bảng floors
@@ -228,11 +228,76 @@ INSERT INTO rooms (id, floor_id, status, area, type, price, description, images)
 
 
 
--- Insert data vào bảng contracts
-INSERT INTO contracts (id, user_id, room_id, start_date, end_date, image, contract_term, rental_term, status, lessor_name, lessor_citizen_id, lessor_phone, lessor_address, lessee_name, lessee_citizen_id, lessee_phone, lessee_address, room_name, room_status, room_price) VALUES
-('a1a1a1a1-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 102, '2025-05-16 02:10:32.960232', '2026-05-16 02:10:32.960232', 'c1.jpg', 'One year', 'ONE_YEAR', 'ACTIVE', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-('a2a2a2a2-0000-0000-0000-000000000002', '33333333-3333-3333-3333-333333333333', 202, '2025-08-16 02:10:32.960232', '2026-02-16 02:10:32.960232', 'c2.jpg', 'Six months', 'SIX_MONTHS', 'ACTIVE', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-('a3a3a3a3-0000-0000-0000-000000000003', '44444444-4444-4444-4444-444444444444', 301, '2024-12-16 02:10:32.960232', '2025-12-16 02:10:32.960232', 'c3.jpg', 'One year', 'ONE_YEAR', 'ACTIVE', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO contracts (
+    id,
+    lessee_id,
+    room_id,
+    start_date,
+    end_date,
+    image,
+    status,
+    lessee_name,
+    lessee_citizen_id,
+    lessee_phone,
+    lessee_address,
+    room_name,
+    email,
+    note,
+    landlord_id,
+    lessee_first_name,
+    lessee_last_name
+) VALUES
+('a1a1a1a1-0000-0000-0000-000000000001',
+ '22222222-2222-2222-2222-222222222222',
+ 102,
+ '2025-05-16 02:10:32.960232',
+ '2026-05-16 02:10:32.960232',
+ 'c1.jpg',
+ 'ACTIVE',
+ 'Jane Smith',
+ '987654321',
+ '0987654321',
+ '789 Renter Rd',
+ 'Room 102',
+ 'jane.smith@example.com',
+ 'First lease for room 102.',
+ '11111111-1111-1111-1111-111111111111',
+ 'Jane',
+ 'Smith'),
+('a2a2a2a2-0000-0000-0000-000000000002',
+ '33333333-3333-3333-3333-333333333333',
+ 202,
+ '2025-08-16 02:10:32.960232',
+ '2026-02-16 02:10:32.960232',
+ 'c2.jpg',
+ 'ACTIVE',
+ 'Mark Brown',
+ '111222333',
+ '0111222333',
+ '101 Renter Ln',
+ 'Room 202',
+ 'mark.brown@example.com',
+ 'Six-month lease for room 202.',
+ '11111111-1111-1111-1111-111111111111',
+ 'Mark',
+ 'Brown'),
+('a3a3a3a3-0000-0000-0000-000000000003',
+ '44444444-4444-4444-4444-444444444444',
+ 301,
+ '2024-12-16 02:10:32.960232',
+ '2025-12-16 02:10:32.960232',
+ 'c3.jpg',
+ 'ACTIVE',
+ 'Lucy Taylor',
+ '444555666',
+ '0444555666',
+ '202 Renter Blvd',
+ 'Room 301',
+ 'lucy.taylor@example.com',
+ 'One-year lease for room 301.',
+ '11111111-1111-1111-1111-111111111111',
+ 'Lucy',
+ 'Taylor');
 
 
 -- Insert data vào bảng bills

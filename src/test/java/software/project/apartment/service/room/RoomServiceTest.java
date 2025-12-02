@@ -2,7 +2,8 @@ package software.project.apartment.service.room;
 
 import java.lang.reflect.Method;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -69,7 +70,7 @@ public class RoomServiceTest {
                 .build();
 
         mockContract = Contract.builder()
-                .endDate(Instant.now().plusMillis(1000))
+                .endDate(LocalDate.now().plusDays(1))
                 .user(null)  // Assume no renter for this test
                 .build();
 
@@ -138,9 +139,9 @@ public class RoomServiceTest {
     @DisplayName("Get rooms with filter - contract endDate in range")
     @Test
     void getRoomsWithFilter_contractEndDateInRange_shouldReturnMatchingRooms() {
-        Instant now = Instant.now();
-        Instant fromDate = now.minus(1, ChronoUnit.DAYS);
-        Instant toDate = now.plus(1, ChronoUnit.DAYS);
+        LocalDate contractEndDate = LocalDate.now();
+        Instant fromDate = contractEndDate.minusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+        Instant toDate = contractEndDate.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
 
         Floor testFloor = Floor.builder()
                 .id(2)
@@ -148,7 +149,7 @@ public class RoomServiceTest {
                 .build();
 
         Contract mockContract = Contract.builder()
-                .endDate(now)
+                .endDate(contractEndDate)
                 .user(User.builder()
                         .firstName("John")
                         .lastName("Doe")
@@ -179,8 +180,11 @@ public class RoomServiceTest {
 
         assertEquals(1, result.size());
         assertNotNull(result.getFirst().getDateExp());
-        assertTrue(result.getFirst().getDateExp().isAfter(fromDate));
-        assertTrue(result.getFirst().getDateExp().isBefore(toDate));
+        LocalDate resultDate = result.getFirst().getDateExp();
+        LocalDate fromDateLocal = LocalDate.ofInstant(fromDate, ZoneOffset.UTC);
+        LocalDate toDateLocal = LocalDate.ofInstant(toDate, ZoneOffset.UTC);
+        assertTrue(resultDate.isAfter(fromDateLocal));
+        assertTrue(resultDate.isBefore(toDateLocal));
 
         verify(roomRepository, times(1)).findAll(ArgumentMatchers.<Specification<Room>>any());
     }
