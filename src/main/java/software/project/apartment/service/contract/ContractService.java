@@ -175,7 +175,15 @@ public class ContractService implements IRegistrationService {
             throw new InvalidRequest("Chỉ hợp đồng đang chờ duyệt mới có thể bị từ chối");
         }
 
+        // set room status back to AVAILABLE
+        Room room = contract.getRoom();
+        if (room != null) {
+            room.setStatus(RoomStatus.AVAILABLE);
+            roomRepository.save(room);
+        }
+
         contract.setStatus(ContractStatus.REJECTED);
+
         return toCreateContractResponse(contractRepository.save(contract));
     }
 
