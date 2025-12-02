@@ -239,7 +239,9 @@ public class ContractService implements IRegistrationService {
         if (!endDate.isAfter(startDate)) {
             throw new InvalidRequest("Ngày kết thúc phải sau ngày bắt đầu");
         }
-        
+
+        // Change the status of the room to REQUESTED
+        room.setStatus(RoomStatus.REQUESTED);
 
         // ====== Tạo hợp đồng ======
         Contract contract = Contract.builder()
@@ -264,6 +266,7 @@ public class ContractService implements IRegistrationService {
                 .build();
 
         Contract saved = contractRepository.save(contract);
+        roomRepository.save(room);
 
         emailService.notifyContractCreations(saved);
 
