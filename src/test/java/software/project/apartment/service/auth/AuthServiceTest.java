@@ -1,34 +1,34 @@
 package software.project.apartment.service.auth;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import software.project.apartment.dto.auth.LoginRequest;
-import software.project.apartment.dto.auth.LoginResponse;
-import software.project.apartment.entity.User;
-import software.project.apartment.enums.Role;
-import software.project.apartment.enums.Sex;
-import software.project.apartment.exception.AuthException;
-import software.project.apartment.exception.UserNotFound;
-import software.project.apartment.repository.UserRepository;
-import software.project.apartment.utils.JwtUtils;
-
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import software.project.apartment.dto.auth.LoginRequest;
+import software.project.apartment.dto.auth.LoginResponse;
+import software.project.apartment.entity.User;
+import software.project.apartment.enums.Role;
+import software.project.apartment.exception.AuthException;
+import software.project.apartment.exception.UserNotFound;
+import software.project.apartment.repository.UserRepository;
+import software.project.apartment.utils.JwtUtils;
 
 @ExtendWith(MockitoExtension.class)
 public class AuthServiceTest {
@@ -64,7 +64,6 @@ public class AuthServiceTest {
                 .username(username)
                 .password(password)
                 .role(Role.RENTER)
-                .sex(Sex.MALE)
                 .build();
     }
 

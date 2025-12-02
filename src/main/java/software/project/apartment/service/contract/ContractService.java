@@ -24,6 +24,8 @@ import software.project.apartment.exception.UserNotFound;
 import software.project.apartment.repository.ContractRepository;
 import software.project.apartment.repository.RoomRepository;
 import software.project.apartment.repository.UserRepository;
+import software.project.apartment.service.mail.EmailService;
+import software.project.apartment.service.user.UserService;
 
 @Service
 @RequiredArgsConstructor
@@ -32,6 +34,8 @@ public class ContractService implements IRegistrationService {
     private final ContractRepository contractRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
+    private final EmailService emailService;
+    private final UserService userService;
 
 
     private static final int FULL_NAME_MAX_LENGTH = 100;
@@ -86,6 +90,9 @@ public class ContractService implements IRegistrationService {
             if (normalizedEmail.length() > 100) {
                 throw new InvalidRequest("Email không được vượt quá 100 ký tự");
             }
+            // Contract saved = contractRepository.save(contract);
+        
+            // emailService.notifyContractCreations(saved);
             if (!EMAIL_PATTERN.matcher(normalizedEmail).matches()) {
                 throw new InvalidRequest("Email không đúng định dạng");
             }
@@ -123,7 +130,7 @@ public class ContractService implements IRegistrationService {
     }
 
     @Override
-    public Contract approveContractRegistration(UUID registrationId) {
+    public CreateContractResponse approveContractRegistration(UUID registrationId) {
         if (registrationId == null) {
             throw new InvalidRequest("Mã đăng ký hợp đồng không hợp lệ");
         }
@@ -131,12 +138,8 @@ public class ContractService implements IRegistrationService {
         Contract contract = contractRepository.findById(registrationId)
                 .orElseThrow(() -> new DataNotFound("Không tìm thấy đăng ký hợp đồng với mã: " + registrationId));
 
-        if (contract.getStatus() == ContractStatus.ACTIVE) {
-            return contract;
-        }
-
-        if (contract.getStatus() == ContractStatus.REJECTED) {
-            throw new InvalidRequest("Hợp đồng đã bị từ chối, không thể phê duyệt");
+        if (contract.getStatus() != ContractStatus.PENDING) {
+            throw new InvalidRequest("Chỉ hợp đồng đang chờ duyệt mới có thể được phê duyệt");
         }
 
         Room room = contract.getRoom();
@@ -151,11 +154,16 @@ public class ContractService implements IRegistrationService {
         contract.setStatus(ContractStatus.ACTIVE);
 
         roomRepository.save(room);
-        return contractRepository.save(contract);
+        Contract activated = contractRepository.save(contract);
+
+        User lesseeUser = userService.createUserFromContract(activated);
+        emailService.notifyContractApproval(activated, lesseeUser.getUsername(), lesseeUser.getPassword());
+
+        return toCreateContractResponse(activated);
     }
 
     @Override
-    public Contract rejectContractRegistration(UUID registrationId) {
+    public CreateContractResponse rejectContractRegistration(UUID registrationId) {
         if (registrationId == null) {
             throw new InvalidRequest("Mã đăng ký hợp đồng không hợp lệ");
         }
@@ -163,37 +171,34 @@ public class ContractService implements IRegistrationService {
         Contract contract = contractRepository.findById(registrationId)
                 .orElseThrow(() -> new DataNotFound("Không tìm thấy đăng ký hợp đồng với mã: " + registrationId));
 
-        if (contract.getStatus() == ContractStatus.REJECTED) {
-            return contract;
-        }
-
-        if (contract.getStatus() == ContractStatus.ACTIVE) {
-            throw new InvalidRequest("Hợp đồng đã được phê duyệt, không thể từ chối");
+        if (contract.getStatus() != ContractStatus.PENDING) {
+            throw new InvalidRequest("Chỉ hợp đồng đang chờ duyệt mới có thể bị từ chối");
         }
 
         contract.setStatus(ContractStatus.REJECTED);
-        return contractRepository.save(contract);
+        return toCreateContractResponse(contractRepository.save(contract));
     }
 
     @Override
-    public Contract getContractRegistrationDetail(UUID registrationId) {
+    public CreateContractResponse getContractRegistrationDetail(UUID registrationId) {
         if (registrationId == null) {
             throw new InvalidRequest("Mã đăng ký hợp đồng không hợp lệ");
         }
 
-        return contractRepository.findById(registrationId)
-                .orElseThrow(() -> new DataNotFound("Không tìm thấy đăng ký hợp đồng với mã: " + registrationId));
+        return toCreateContractResponse(contractRepository.findById(registrationId)
+            .orElseThrow(() -> new DataNotFound("Không tìm thấy đăng ký hợp đồng với mã: " + registrationId)));
     }
 
     @Override
-    public List<Contract> getContractRegistrations(ContractStatus status) {
-        return status == null
-                ? contractRepository.findAll()
-                : contractRepository.findByStatus(status);
+        public List<CreateContractResponse> getContractRegistrations(ContractStatus status) {
+        List<Contract> contracts = status == null
+            ? contractRepository.findAll()
+            : contractRepository.findByStatus(status);
+        return contracts.stream().map(this::toCreateContractResponse).toList();
     }
 
     @Override
-    public List<Contract> getContractRegistrationsForCitizen(String citizenId) {
+        public List<CreateContractResponse> getContractRegistrationsForCitizen(String citizenId) {
         if (!StringUtils.hasText(citizenId)) {
             throw new InvalidRequest("CCCD không được bỏ trống");
         }
@@ -203,7 +208,10 @@ public class ContractService implements IRegistrationService {
             throw new InvalidRequest("CCCD phải đủ 12 ký tự số");
         }
 
-        return contractRepository.findByLesseeCitizenId(normalizedId);
+        return contractRepository.findByLesseeCitizenId(normalizedId)
+            .stream()
+            .map(this::toCreateContractResponse)
+            .toList();
     }
 
 
@@ -247,24 +255,22 @@ public class ContractService implements IRegistrationService {
                 // ====== Phòng ======
                 .room(room)
                 .roomName("Phòng " + room.getId())
-                // Đã gán room rồi thì không cần 2 hàm này
-//                .roomStatus(room.getStatus().name())
-//                .roomPrice(room.getPrice())
-
-                // ====== Thông tin hợp đồng ======
                 .startDate(startDate)
                 .endDate(endDate)
                 .email(req.getEmail())
                 .note(req.getNote())
-//                .rentalTerm(rentalTerm)
                 .status(ContractStatus.PENDING)
-//                .user(user)
                 .landlord(landlord)
                 .build();
 
         Contract saved = contractRepository.save(contract);
+
+        emailService.notifyContractCreations(saved);
+
         return toCreateContractResponse(saved);
     }
+
+
 
     private CreateContractResponse toCreateContractResponse(Contract contract) {
         return CreateContractResponse.builder()

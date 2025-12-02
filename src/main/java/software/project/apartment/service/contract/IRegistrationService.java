@@ -5,20 +5,19 @@ import java.util.UUID;
 
 import software.project.apartment.dto.contract.CreateContractRequest;
 import software.project.apartment.dto.contract.CreateContractResponse;
-import software.project.apartment.entity.Contract;
 import software.project.apartment.enums.ContractStatus;
 
 public interface IRegistrationService {
 
     CreateContractResponse createContractRegistration(CreateContractRequest request);
 
-    Contract approveContractRegistration(UUID contractId);
+    CreateContractResponse approveContractRegistration(UUID contractId);
 
-    Contract rejectContractRegistration(UUID contractId);
+    CreateContractResponse rejectContractRegistration(UUID contractId);
 
-    Contract getContractRegistrationDetail(UUID contractId);
+    CreateContractResponse getContractRegistrationDetail(UUID contractId);
 
-    List<Contract> getContractRegistrations(ContractStatus status);
+    List<CreateContractResponse> getContractRegistrations(ContractStatus status);
 
-    List<Contract> getContractRegistrationsForCitizen(String citizenId);
+    List<CreateContractResponse> getContractRegistrationsForCitizen(String citizenId);
 }

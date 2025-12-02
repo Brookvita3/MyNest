@@ -102,3 +102,17 @@ databaseChangeLog:
         - dropColumn:
             tableName: users
             columnName: address
+  - changeSet:
+        id: 12-3-drop-user-sex
+        author: danh
+        changes:
+            - dropColumn:
+                    tableName: users
+                    columnName: sex
+        rollback:
+            - addColumn:
+                    tableName: users
+                    columns:
+                        - column:
+                                name: sex
+                                type: varchar(10)

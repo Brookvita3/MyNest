@@ -39,6 +39,8 @@ public class WebSecurityConfig implements WebMvcConfigurer {
                 .requestMatchers(prefix + "/landlord/dashboard/vnpay-result").permitAll()
                 .requestMatchers(prefix + "/landlord/dashboard/vnpay-ipn").permitAll()
                 .requestMatchers(prefix + "/contracts/renter/registration-forms").permitAll()
+                .requestMatchers(prefix + "/landlord/dashboard/rooms").permitAll()
+                .requestMatchers(prefix + "/landlord/dashboard/rooms/{id}").permitAll()
                 .requestMatchers("/swagger-ui/**").permitAll()
                 .requestMatchers("/*/api-docs/**").permitAll()
                 .anyRequest().authenticated()
