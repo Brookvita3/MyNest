@@ -53,7 +53,7 @@ public class ContractController {
     }
 
     @GetMapping("/landlord/registration-forms/detail")
-    @PreAuthorize("hasRole('ROLE_LANDLORD')")
+    @PreAuthorize("hasRole('RENTER') or hasRole('LANDLORD')")
     public ResponseEntity<ResponseObject> getRegistrationDetail(@RequestParam UUID registrationId) {
 		CreateContractResponse form = contractService.getContractRegistrationDetail(registrationId);
 

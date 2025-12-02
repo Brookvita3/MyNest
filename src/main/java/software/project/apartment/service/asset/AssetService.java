@@ -29,6 +29,19 @@ public class AssetService {
                 .collect(Collectors.toList());
     }
 
+    public List<AssetDTO> getAssetsByRoomId(Integer roomId) {
+        if (roomId == null) {
+            throw new InvalidRequest("Room id is required");
+        }
+
+        Room room = roomRepository.findById(roomId)
+                .orElseThrow(() -> new DataNotFound("Room not found with id: " + roomId));
+
+        return assetRepository.findByRoom_Id(room.getId()).stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
     public AssetDTO getAssetById(String assetCode) {
         Asset asset = assetRepository.findById(assetCode)
                 .orElseThrow(() -> new DataNotFound("Asset not found with code: " + assetCode));

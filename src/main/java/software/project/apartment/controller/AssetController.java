@@ -38,6 +38,16 @@ public class AssetController {
                         .build());
     }
 
+        @GetMapping("/room/{roomId}")
+        public ResponseEntity<ResponseObject> getAssetsByRoom(@PathVariable Integer roomId) {
+                List<AssetDTO> assets = assetService.getAssetsByRoomId(roomId);
+                return ResponseEntity.status(HttpStatus.OK)
+                                .body(ResponseObject.builder()
+                                                .message("Get assets for room successfully")
+                                                .data(assets)
+                                                .build());
+        }
+
     @GetMapping("/{assetCode}")
     @PreAuthorize("hasRole('ROLE_LANDLORD')")
     public ResponseEntity<ResponseObject> getAssetById(@PathVariable String assetCode) {
@@ -82,4 +92,6 @@ public class AssetController {
                         .message("Delete asset successfully")
                         .build());
     }
+
+    
 }

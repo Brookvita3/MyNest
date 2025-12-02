@@ -20,5 +20,5 @@ public class RoomDetailsDTO {
     private Integer price;
     private String description;
     private String images;
-    private String renterFullName;
+    private String contractId;
 }

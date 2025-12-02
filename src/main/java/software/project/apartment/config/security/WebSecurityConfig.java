@@ -1,6 +1,7 @@
 package software.project.apartment.config.security;
 
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -14,11 +15,11 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import lombok.RequiredArgsConstructor;
 import software.project.apartment.config.AppProperties;
 import software.project.apartment.config.jwt.JwtAuthenticationFilter;
 import software.project.apartment.utils.JwtUtils;
-
-import java.util.List;
 
 @Configuration
 @RequiredArgsConstructor
@@ -41,6 +42,7 @@ public class WebSecurityConfig implements WebMvcConfigurer {
                 .requestMatchers(prefix + "/contracts/renter/registration-forms").permitAll()
                 .requestMatchers(prefix + "/landlord/dashboard/rooms").permitAll()
                 .requestMatchers(prefix + "/landlord/dashboard/rooms/{id}").permitAll()
+                .requestMatchers(prefix + "/landlord/dashboard/assets/room/{roomId}").permitAll()
                 .requestMatchers("/swagger-ui/**").permitAll()
                 .requestMatchers("/*/api-docs/**").permitAll()
                 .anyRequest().authenticated()
