@@ -176,8 +176,6 @@
 -- );
 
 
-
-INSERT INTO users (id, username, password, email, role, sex, phone_number, first_name, last_name, created_at, citizen_id, address) VALUES
 INSERT INTO users (id, username, password, email, role, phone_number, first_name, last_name, created_at, citizen_id, address) VALUES
 ('00000000-0000-0000-0000-000000000000', 'admin', 'admin123', 'admin@example.com', 'ADMIN', '0123456789', 'John', 'Smith', '2025-10-16 02:10:32.252652', '123456789', '123 Admin St'),
 ('11111111-1111-1111-1111-111111111111', 'landlord1', 'pass123', 'landlord1@example.com', 'LANDLORD', '0123456789', 'John', 'Doe', '2025-10-16 02:10:32.252652', '123456789', '456 Landlord Ave'),

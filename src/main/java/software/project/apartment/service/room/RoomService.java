@@ -132,6 +132,8 @@ public class RoomService {
         Room room = roomRepository.findById(id)
                 .orElseThrow(() -> new DataNotFound("Room not found with id: " + id));
 
+        Contract contract = room.getContract();
+
         return RoomDetailsDTO.builder()
                         .id(room.getId())
                         .floorId(room.getFloor() != null ? room.getFloor().getId() : null)
@@ -139,6 +141,7 @@ public class RoomService {
                         .status(room.getStatus())
                         .type(room.getType())
                         .price(room.getPrice())
+                        .contractId(contract != null ? contract.getId().toString() : null)
                         .build();
     }
 

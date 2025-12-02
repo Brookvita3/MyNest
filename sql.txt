@@ -1,0 +1,409 @@
+INSERT INTO users (id, username, password, citizen_id, email, role, sex, phone_number, first_name, last_name, created_at)
+VALUES
+  (gen_random_uuid(), 'thanhnguyen', '123456', '079123456789', 'thanh@gmail.com', 'RENTER', 'MALE', '0912345678', 'Thanh', 'Nguyen', NOW()),
+  (gen_random_uuid(), 'linhpham', '123456', '088987654321', 'linh@gmail.com', 'RENTER', 'FEMALE', '0987654321', 'Linh', 'Pham', NOW()),
+  (gen_random_uuid(), 'khoile', '123456', '077111222333', 'khoi@gmail.com', 'RENTER', 'MALE', '0909999999', 'Khoi', 'Le', NOW()),
+  (gen_random_uuid(), 'admin', 'admin123', '123456789', 'admin@gmail.com', 'ADMIN', 'MALE', '0545456456', 'Nguyen', 'Admin', NOW());
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images)
+VALUES
+  (105, 1, 'AVAILABLE', 20, 'STANDARD', 2500000, 'Phòng đơn nhỏ gọn, có ban công', 'room1.jpg'),
+  (202, 2, 'AVAILABLE', 30, 'STANDARD', 3500000, 'Phòng đôi tiện nghi, có toilet riêng', 'room2.jpg'),
+  (303, 3, 'OCCUPIED', 25, 'STANDARD', 3000000, 'Phòng view đẹp, có cửa sổ lớn', 'room3.jpg');
+
+
+INSERT INTO users (id, username, password, citizen_id, email, role, sex, phone_number, first_name, last_name, created_at)
+VALUES
+  (gen_random_uuid(), 'landlord', '123456', '079125456789', 'landlord@gmail.com', 'LANDLORD', 'MALE', '0982345678', 'Land', 'Lord', NOW());
+  
+INSERT INTO pricing_tiers (type, tier_limit, price_per_unit, tier_order)
+VALUES 
+('ELECTRICITY', 100, 1984, 1),
+('ELECTRICITY', 200, 2050, 2),
+('ELECTRICITY', 400, 2380, 3),
+('ELECTRICITY', 800, 2998, 4),
+('ELECTRICITY', 9999999, 3350, 5);
+
+INSERT INTO pricing_tiers (type, tier_limit, price_per_unit, tier_order)
+VALUES
+('WATER', 24, 5485, 1),
+('WATER', 36, 10557, 2),
+('WATER', 48, 11779, 3),
+('WATER', 60, 13999, 4),
+('WATER', 9999999, 15999, 5);
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (8, 204, '2025-11-01 07:00:00'::timestamp, 10.00, 100.00, 20.00, 40.00, 178560.00, 211140.00, 389700.00, 'test data', 'UNPAID', '2025-10-26 22:36:35'::timestamp, '2025-10-26 22:36:35'::timestamp, 'HD000008');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (9, 302, '2025-11-01 07:00:00'::timestamp, 10.00, 100.00, 20.00, 40.00, 178560.00, 211140.00, 389700.00, 'test data', 'UNPAID', '2025-10-26 22:47:40'::timestamp, '2025-10-26 22:47:40'::timestamp, 'HD000009');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (10, 404, '2025-11-01 07:00:00'::timestamp, 10.00, 90.00, 2.00, 5.00, 158720.00, 31671.00, 190391.00, 'tets cho phong 404', 'PAID', '2025-10-27 00:04:08'::timestamp, '2025-10-28 23:26:32'::timestamp, 'HD000006');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (23, 101, '2025-01-01 07:00:00'::timestamp, 100.00, 1100.00, 50.00, 550.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000024');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (25, 101, '2025-02-01 07:00:00'::timestamp, 200.00, 1200.00, 100.00, 600.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000026');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (27, 101, '2025-03-01 07:00:00'::timestamp, 300.00, 1300.00, 150.00, 650.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000028');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (29, 101, '2025-04-01 07:00:00'::timestamp, 400.00, 1400.00, 200.00, 700.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000030');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (31, 101, '2025-05-01 07:00:00'::timestamp, 500.00, 1500.00, 250.00, 750.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000032');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (33, 101, '2025-06-01 07:00:00'::timestamp, 600.00, 1600.00, 300.00, 800.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000034');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (35, 101, '2025-07-01 07:00:00'::timestamp, 700.00, 1700.00, 350.00, 850.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000036');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (37, 101, '2025-08-01 07:00:00'::timestamp, 800.00, 1800.00, 400.00, 900.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000038');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (39, 101, '2025-09-01 07:00:00'::timestamp, 900.00, 1900.00, 450.00, 950.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000040');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (41, 101, '2025-10-01 07:00:00'::timestamp, 1000.00, 2000.00, 500.00, 1000.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000042');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (43, 101, '2025-11-01 07:00:00'::timestamp, 1100.00, 2100.00, 550.00, 1050.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000044');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (45, 101, '2025-12-01 07:00:00'::timestamp, 1200.00, 2200.00, 600.00, 1100.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000046');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (47, 102, '2025-01-01 07:00:00'::timestamp, 200.00, 1400.00, 60.00, 660.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000048');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (49, 102, '2025-02-01 07:00:00'::timestamp, 400.00, 1600.00, 120.00, 720.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000050');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (51, 102, '2025-03-01 07:00:00'::timestamp, 600.00, 1800.00, 180.00, 780.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000052');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (53, 102, '2025-04-01 07:00:00'::timestamp, 800.00, 2000.00, 240.00, 840.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000054');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (55, 102, '2025-05-01 07:00:00'::timestamp, 1000.00, 2200.00, 300.00, 900.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000056');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (57, 102, '2025-06-01 07:00:00'::timestamp, 1200.00, 2400.00, 360.00, 960.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000058');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (59, 102, '2025-07-01 07:00:00'::timestamp, 1400.00, 2600.00, 420.00, 1020.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000060');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (61, 102, '2025-08-01 07:00:00'::timestamp, 1600.00, 2800.00, 480.00, 1080.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000062');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (63, 102, '2025-09-01 07:00:00'::timestamp, 1800.00, 3000.00, 540.00, 1140.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000064');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (65, 102, '2025-10-01 07:00:00'::timestamp, 2000.00, 3200.00, 600.00, 1200.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000066');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (67, 102, '2025-11-01 07:00:00'::timestamp, 2200.00, 3400.00, 660.00, 1260.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000068');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (69, 102, '2025-12-01 07:00:00'::timestamp, 2400.00, 3600.00, 720.00, 1320.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000070');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (71, 201, '2025-01-01 07:00:00'::timestamp, 300.00, 1500.00, 70.00, 570.00, 1500000.00, 700000.00, 12200000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000072');
+
+
+-- Dữ liệu các phòng còn lại có trong 'bills' (dữ liệu giả lập)
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (102, 1, 'OCCUPIED', 22, 'STANDARD', 2700000, 'Phòng đơn, lầu 1, đầy đủ nội thất', 'room102.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (201, 2, 'OCCUPIED', 25, 'STANDARD', 3000000, 'Phòng tiêu chuẩn, lầu 2', 'room201.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (204, 2, 'OCCUPIED', 28, 'DELUXE', 3800000, 'Phòng Deluxe, lầu 2, view công viên', 'room204.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (302, 3, 'OCCUPIED', 30, 'STANDARD', 3500000, 'Phòng đôi, lầu 3', 'room302.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (404, 4, 'OCCUPIED', 25, 'STANDARD', 3000000, 'Phòng lầu 4, có gác lửng', 'room404.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (405, 4, 'AVAILABLE', 25, 'STANDARD', 3000000, 'Phòng lầu 4, có gác lửng', 'room404.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (406, 4, 'AVAILABLE', 25, 'STANDARD', 3000000, 'Phòng lầu 4, có gác lửng', 'room404.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (407, 4, 'AVAILABLE', 25, 'STANDARD', 3000000, 'Phòng lầu 4, có gác lửng', 'room404.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (408, 4, 'AVAILABLE', 25, 'STANDARD', 3000000, 'Phòng lầu 4, có gác lửng', 'room404.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (409, 4, 'AVAILABLE', 25, 'STANDARD', 3000000, 'Phòng lầu 4, có gác lửng', 'room404.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (410, 4, 'AVAILABLE', 25, 'STANDARD', 3000000, 'Phòng lầu 4, có gác lửng', 'room404.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (411, 4, 'AVAILABLE', 25, 'STANDARD', 3000000, 'Phòng lầu 4, có gác lửng', 'room404.jpg');
+
+INSERT INTO rooms (id, floor, status, area, type, price, description, images) 
+VALUES (413, 4, 'AVAILABLE', 25, 'STANDARD', 3000000, 'Phòng lầu 4, có gác lửng', 'room404.jpg');
+
+-- Câu 1 (Đã sửa)
+insert into contracts (id, user_id, room_id, start_date, end_date, image, contract_term, rental_term, status, lessor_name, lessor_citizen_id, lessor_phone, lessor_address, lessee_name, lessee_citizen_id, lessee_phone, lessee_address, room_name, room_status, room_price) 
+values ('a1a1a1a1-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 102, '2025-05-08 16:03:28'::timestamp, '2026-05-08 16:03:28'::timestamp, 'c1.jpg', 'One year', 'ONE_YEAR', 'ACTIVE', null, null, null, null, null, null, null, null, null, null, null);
+
+-- Câu 2 (Đã sửa)
+insert into contracts (id, user_id, room_id, start_date, end_date, image, contract_term, rental_term, status, lessor_name, lessor_citizen_id, lessor_phone, lessor_address, lessee_name, lessee_citizen_id, lessee_phone, lessee_address, room_name, room_status, room_price) 
+values ('a2a2a2a2-0000-0000-0000-000000000002', '33333333-3333-3333-3333-333333333333', 202, '2025-08-08 16:03:28'::timestamp, '2026-02-08 16:03:28'::timestamp, 'c2.jpg', 'Six months', 'SIX_MONTHS', 'ACTIVE', null, null, null, null, null, null, null, null, null, null, null);
+
+-- Câu 3 (Đã sửa)
+insert into contracts (id, user_id, room_id, start_date, end_date, image, contract_term, rental_term, status, lessor_name, lessor_citizen_id, lessor_phone, lessor_address, lessee_name, lessee_citizen_id, lessee_phone, lessee_address, room_name, room_status, room_price) 
+values ('a3a3a3a3-0000-0000-0000-000000000003', '44444444-4444-4444-4444-444444444444', 301, '2024-12-08 16:03:28'::timestamp, '2025-12-08 16:03:28'::timestamp, 'c3.jpg', 'One year', 'ONE_YEAR', 'ACTIVE', null, null, null, null, null, null, null, null, null, null, null);
+
+-- Các câu sau đã đúng, không cần sửa
+insert into contracts (id, user_id, room_id, start_date, end_date, image, contract_term, rental_term, status, lessor_name, lessor_citizen_id, lessor_phone, lessor_address, lessee_name, lessee_citizen_id, lessee_phone, lessee_address, room_name, room_status, room_price) 
+values ('11111111-1111-1111-1111-111111111111', null, 101, null, null, null, null, null, 'ACTIVE', null, null, null, null, null, null, null, null, null, null, 8000000);
+
+insert into contracts (id, user_id, room_id, start_date, end_date, image, contract_term, rental_term, status, lessor_name, lessor_citizen_id, lessor_phone, lessor_address, lessee_name, lessee_citizen_id, lessee_phone, lessee_address, room_name, room_status, room_price) 
+values ('11111111-1111-1111-1111-111111111112', null, 102, null, null, null, null, null, 'ACTIVE', null, null, null, null, null, null, null, null, null, null, 7500000);
+
+insert into contracts (id, user_id, room_id, start_date, end_date, image, contract_term, rental_term, status, lessor_name, lessor_citizen_id, lessor_phone, lessor_address, lessee_name, lessee_citizen_id, lessee_phone, lessee_address, room_name, room_status, room_price) 
+values ('11111111-1111-1111-1111-111111111113', null, 103, null, null, null, null, null, 'ACTIVE', null, null, null, null, null, null, null, null, null, null, 9000000);
+
+insert into contracts (id, user_id, room_id, start_date, end_date, image, contract_term, rental_term, status, lessor_name, lessor_citizen_id, lessor_phone, lessor_address, lessee_name, lessee_citizen_id, lessee_phone, lessee_address, room_name, room_status, room_price) 
+values ('22222222-2222-2222-2222-222222222221', null, 201, null, null, null, null, null, 'INACTIVE', null, null, null, null, null, null, null, null, null, null, 8500000);
+
+insert into contracts (id, user_id, room_id, start_date, end_date, image, contract_term, rental_term, status, lessor_name, lessor_citizen_id, lessor_phone, lessor_address, lessee_name, lessee_citizen_id, lessee_phone, lessee_address, room_name, room_status, room_price) 
+values ('22222222-2222-2222-2222-222222222222', null, 202, null, null, null, null, null, 'INACTIVE', null, null, null, null, null, null, null, null, null, null, 9500000);
+
+
+
+
+
+
+
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (8, 204, '2025-11-01 07:00:00'::timestamp, 10.00, 100.00, 20.00, 40.00, 250500.00, 140200.00, 390700.00, 'test data', 'UNPAID', '2025-10-26 22:36:35'::timestamp, '2025-10-26 22:36:35'::timestamp, 'HD000008');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (9, 302, '2025-11-01 07:00:00'::timestamp, 10.00, 100.00, 20.00, 40.00, 155000.00, 235700.00, 390700.00, 'test data', 'UNPAID', '2025-10-26 22:47:40'::timestamp, '2025-10-26 22:47:40'::timestamp, 'HD000009');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (10, 404, '2025-11-01 07:00:00'::timestamp, 10.00, 90.00, 2.00, 5.00, 135500.00, 54891.00, 190391.00, 'tets cho phong 404', 'PAID', '2025-10-27 00:04:08'::timestamp, '2025-10-28 23:26:32'::timestamp, 'HD000006');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (23, 101, '2025-01-01 07:00:00'::timestamp, 100.00, 1100.00, 50.00, 550.00, 1205000.00, 705000.00, 9910000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000024');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (25, 101, '2025-02-01 07:00:00'::timestamp, 200.00, 1200.00, 100.00, 600.00, 950000.00, 550000.00, 9500000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000026');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (27, 101, '2025-03-01 07:00:00'::timestamp, 300.00, 1300.00, 150.00, 650.00, 1100000.00, 650000.00, 9750000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000028');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (29, 101, '2025-04-01 07:00:00'::timestamp, 400.00, 1400.00, 200.00, 700.00, 1300000.00, 750000.00, 10050000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000030');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (31, 101, '2025-05-01 07:00:00'::timestamp, 500.00, 1500.00, 250.00, 750.00, 1000000.00, 600000.00, 9600000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000032');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (33, 101, '2025-06-01 07:00:00'::timestamp, 600.00, 1600.00, 300.00, 800.00, 900000.00, 500000.00, 9400000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000034');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (35, 101, '2025-07-01 07:00:00'::timestamp, 700.00, 1700.00, 350.00, 850.00, 1400000.00, 800000.00, 10200000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000036');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (37, 101, '2025-08-01 07:00:00'::timestamp, 800.00, 1800.00, 400.00, 900.00, 1350000.00, 780000.00, 10130000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000038');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (39, 101, '2025-09-01 07:00:00'::timestamp, 900.00, 1900.00, 450.00, 950.00, 1150000.00, 680000.00, 9830000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000040');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (41, 101, '2025-10-01 07:00:00'::timestamp, 1000.00, 2000.00, 500.00, 1000.00, 1250000.00, 720000.00, 9970000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000042');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (43, 101, '2025-11-01 07:00:00'::timestamp, 1100.00, 2100.00, 550.00, 1050.00, 1050000.00, 610000.00, 9660000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000044');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (45, 101, '2025-12-01 07:00:00'::timestamp, 1200.00, 2200.00, 600.00, 1100.00, 1300000.00, 750000.00, 10050000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000046');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (47, 102, '2025-01-01 07:00:00'::timestamp, 200.00, 1400.00, 60.00, 660.00, 1400000.00, 600000.00, 11000000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000048');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (49, 102, '2025-02-01 07:00:00'::timestamp, 400.00, 1600.00, 120.00, 720.00, 1100000.00, 450000.00, 10550000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000050');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (51, 102, '2025-03-01 07:00:00'::timestamp, 600.00, 1800.00, 180.00, 780.00, 1300000.00, 550000.00, 10850000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000052');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (53, 102, '2025-04-01 07:00:00'::timestamp, 800.00, 2000.00, 240.00, 840.00, 1500000.00, 650000.00, 11150000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000054');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (55, 102, '2025-05-01 07:00:00'::timestamp, 1000.00, 2200.00, 300.00, 900.00, 1200000.00, 500000.00, 10700000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000056');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (57, 102, '2025-06-01 07:00:00'::timestamp, 1200.00, 2400.00, 360.00, 960.00, 1150000.00, 480000.00, 10630000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000058');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (59, 102, '2025-07-01 07:00:00'::timestamp, 1400.00, 2600.00, 420.00, 1020.00, 1600000.00, 700000.00, 11300000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000060');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (61, 102, '2025-08-01 07:00:00'::timestamp, 1600.00, 2800.00, 480.00, 1080.00, 1550000.00, 680000.00, 11230000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000062');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (63, 102, '2025-09-01 07:00:00'::timestamp, 1800.00, 3000.00, 540.00, 1140.00, 1250000.00, 520000.00, 10770000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000064');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (65, 102, '2025-10-01 07:00:00'::timestamp, 2000.00, 3200.00, 600.00, 1200.00, 1350000.00, 580000.00, 10930000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000066');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (67, 102, '2025-11-01 07:00:00'::timestamp, 2200.00, 3400.00, 660.00, 1260.00, 1450000.00, 620000.00, 11070000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000068');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (69, 102, '2025-12-01 07:00:00'::timestamp, 2400.00, 3600.00, 720.00, 1320.00, 1500000.00, 650000.00, 11150000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000070');
+
+insert into bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) values (71, 201, '2025-01-01 07:00:00'::timestamp, 300.00, 1500.00, 70.00, 570.00, 1700000.00, 800000.00, 12500000.00, null, 'PAID', '2025-11-14 12:49:12'::timestamp, null, 'HD000072');
+
+
+INSERT INTO assets (
+    asset_code, asset_name, asset_type, commissioning_date, last_maintenance_date,
+    status, room_id, is_common_asset
+) VALUES
+    (gen_random_uuid(), 'Máy lạnh Panasonic 1.5HP', 'ELECTRICAL_EQUIPMENT', '2023-08-01T00:00:00Z',
+        '2024-01-15T00:00:00Z', 'IN_USE', 101, false),
+
+    (gen_random_uuid(), 'Giường gỗ 1m6', 'FURNITURE', '2022-05-20T00:00:00Z',
+        NULL, 'IN_USE', 102, false),
+
+    (gen_random_uuid(), 'Camera an ninh hành lang tầng 2', 'SECURITY', '2021-11-10T00:00:00Z',
+        '2024-03-01T00:00:00Z', 'IN_USE', NULL, true),
+
+    (gen_random_uuid(), 'Bình chữa cháy MFZ4', 'COMMON_UTILITIES', '2020-01-15T00:00:00Z',
+        '2023-12-01T00:00:00Z', 'IN_USE', NULL, true),
+
+    (gen_random_uuid(), 'Tủ lạnh Toshiba 165L', 'ELECTRICAL_EQUIPMENT', '2021-04-12T00:00:00Z',
+        '2024-02-01T00:00:00Z', 'BROKEN', 201, false),
+
+    (gen_random_uuid(), 'Bàn làm việc 1m2', 'FURNITURE', '2023-01-10T00:00:00Z',
+        NULL, 'IN_USE', 201, false),
+
+    (gen_random_uuid(), 'Khóa cửa từ Samsung SHP-DH538', 'SECURITY', '2023-09-14T00:00:00Z',
+        NULL, 'IN_USE', 101, false),
+
+    (gen_random_uuid(), 'Router Wifi TP-Link AX1800', 'COMMON_UTILITIES', '2022-03-03T00:00:00Z',
+        NULL, 'IN_USE', NULL, true),
+
+    (gen_random_uuid(), 'Quạt treo tường Asia X16001', 'ELECTRICAL_EQUIPMENT', '2022-09-20T00:00:00Z',
+        NULL, 'IN_USE', 101, false),
+
+    (gen_random_uuid(), 'Bộ sofa nỉ 3 món', 'FURNITURE', '2020-02-01T00:00:00Z',
+        NULL, 'LIQUIDATED', 202, false);
+
+    
+    
+INSERT INTO users (id, username, password, email, role, phone_number, first_name, last_name, created_at, citizen_id, address) VALUES
+('00000000-0000-0000-0000-000000000000', 'admin', 'admin123', 'admin@example.com', 'ADMIN', '0123456789', 'John', 'Smith', '2025-10-16 02:10:32.252652', '123456789', '123 Admin St'),
+('11111111-1111-1111-1111-111111111111', 'landlord1', 'pass123', 'landlord1@example.com', 'LANDLORD', '0123456789', 'John', 'Doe', '2025-10-16 02:10:32.252652', '123456789', '456 Landlord Ave'),
+('22222222-2222-2222-2222-222222222222', 'renter1', 'pass123', 'renter1@example.com', 'RENTER', '0987654321', 'Jane', 'Smith', '2025-10-16 02:10:32.252652', '987654321', '789 Renter Rd'),
+('33333333-3333-3333-3333-333333333333', 'renter2', 'pass123', 'renter2@example.com', 'RENTER', '0111222333', 'Mark', 'Brown', '2025-10-16 02:10:32.252652', '111222333', '101 Renter Ln'),
+('44444444-4444-4444-4444-444444444444', 'renter3', 'pass123', 'renter3@example.com', 'RENTER', '0444555666', 'Lucy', 'Taylor', '2025-10-16 02:10:32.252652', '444555666', '202 Renter Blvd'),
+('55555555-5555-5555-5555-555555555555', 'renter4', 'pass123', 'renter4@example.com', 'RENTER', '0777888999', 'Tom', 'Wilson', '2025-10-16 02:10:32.252652', '777888999', '303 Renter Ct');
+
+
+-- Insert data vào bảng floors
+INSERT INTO floors (id, floor_name) VALUES
+(1, 'Tầng 1'),
+(2, 'Tầng 2'),
+(3, 'Tầng 3'),
+(4, 'Tầng 4'),
+(5, 'Tầng 5'),
+(6, 'Tầng 6');
+
+
+-- Insert data vào bảng rooms
+INSERT INTO rooms (id, floor_id, status, area, type, price, description, images) VALUES
+(101, 1, 'AVAILABLE', 20, 'STANDARD', 250, 'Standard room 101 on floor 1', 'img101.jpg'),
+(102, 1, 'OCCUPIED', 25, 'DELUXE', 350, 'Deluxe room 102 on floor 1', 'img102.jpg'),
+(103, 1, 'AVAILABLE', 22, 'STANDARD', 270, 'Standard room 103 on floor 1', 'img103.jpg'),
+(104, 1, 'OCCUPIED', 30, 'DELUXE', 380, 'Deluxe room 104 on floor 1', 'img104.jpg'),
+(110, 1, 'AVAILABLE', 40, 'STUDIO', 5000000, 'Large studio room 110 on floor 1', 'img110.jpg'),
+(201, 2, 'AVAILABLE', 35, 'DUPLEX', 450, 'Duplex room 201 on floor 2', 'img201.jpg'),
+(202, 2, 'OCCUPIED', 40, 'STANDARD', 400, 'Standard room 202 on floor 2', 'img202.jpg'),
+(204, 2, 'OCCUPIED', 38, 'STUDIO', 370, 'Studio room 204 on floor 2', 'img204.jpg'),
+(301, 3, 'OCCUPIED', 28, 'STUDIO', 360, 'Studio room 301 on floor 3', 'img301.jpg'),
+(302, 3, 'AVAILABLE', 25, 'STANDARD', 300, 'Standard room 302 on floor 3', 'img302.jpg'),
+(303, 3, 'OCCUPIED', 32, 'DELUXE', 390, 'Deluxe room 303 on floor 3', 'img303.jpg'),
+(304, 3, 'AVAILABLE', 40, 'DUPLEX', 480, 'Duplex room 304 on floor 3', 'img304.jpg'),
+(305, 3, 'OCCUPIED', 28, 'STUDIO', 365, 'Studio room 305 on floor 3', 'img305.jpg'),
+(401, 4, 'AVAILABLE', 26, 'STANDARD', 310, 'Standard room 401 on floor 4', 'img401.jpg'),
+(402, 4, 'OCCUPIED', 31, 'DELUXE', 400, 'Deluxe room 402 on floor 4', 'img402.jpg'),
+(403, 4, 'AVAILABLE', 42, 'DUPLEX', 490, 'Duplex room 403 on floor 4', 'img403.jpg'),
+(404, 4, 'OCCUPIED', 29, 'STUDIO', 370, 'Studio room 404 on floor 4', 'img404.jpg'),
+(405, 4, 'OCCUPIED', 50, 'DUPLEX', 6000000, 'Premium duplex room 405 on floor 4', 'img405.jpg'),
+(501, 5, 'AVAILABLE', 24, 'STANDARD', 320, 'Standard room 501 on floor 5', 'img501.jpg'),
+(502, 5, 'OCCUPIED', 33, 'DELUXE', 405, 'Deluxe room 502 on floor 5', 'img502.jpg'),
+(503, 5, 'AVAILABLE', 43, 'DUPLEX', 495, 'Duplex room 503 on floor 5', 'img503.jpg'),
+(504, 5, 'OCCUPIED', 27, 'STUDIO', 375, 'Studio room 504 on floor 5', 'img504.jpg'),
+(601, 6, 'AVAILABLE', 21, 'STANDARD', 330, 'Standard room 601 on floor 6', 'img601.jpg'),
+(602, 6, 'OCCUPIED', 34, 'DELUXE', 410, 'Deluxe room 602 on floor 6', 'img602.jpg'),
+(603, 6, 'AVAILABLE', 44, 'DUPLEX', 500, 'Duplex room 603 on floor 6', 'img603.jpg'),
+(604, 6, 'OCCUPIED', 26, 'STUDIO', 380, 'Studio room 604 on floor 6', 'img604.jpg');
+
+
+
+INSERT INTO contracts (
+    id,
+    lessee_id,
+    room_id,
+    start_date,
+    end_date,
+    image,
+    status,
+    lessee_citizen_id,
+    lessee_phone,
+    lessee_address,
+    room_name,
+    email,
+    note,
+    landlord_id,
+    lessee_first_name,
+    lessee_last_name
+) VALUES
+('a1a1a1a1-0000-0000-0000-000000000001',
+ '22222222-2222-2222-2222-222222222222',
+ 102,
+ '2025-05-16 02:10:32.960232',
+ '2026-05-16 02:10:32.960232',
+ 'c1.jpg',
+ 'ACTIVE',
+ '987654321',
+ '0987654321',
+ '789 Renter Rd',
+ 'Room 102',
+ 'jane.smith@example.com',
+ 'First lease for room 102.',
+ '11111111-1111-1111-1111-111111111111',
+ 'Jane',
+ 'Smith'),
+('a2a2a2a2-0000-0000-0000-000000000002',
+ '33333333-3333-3333-3333-333333333333',
+ 202,
+ '2025-08-16 02:10:32.960232',
+ '2026-02-16 02:10:32.960232',
+ 'c2.jpg',
+ 'ACTIVE',
+ '111222333',
+ '0111222333',
+ '101 Renter Ln',
+ 'Room 202',
+ 'mark.brown@example.com',
+ 'Six-month lease for room 202.',
+ '11111111-1111-1111-1111-111111111111',
+ 'Mark',
+ 'Brown'),
+('a3a3a3a3-0000-0000-0000-000000000003',
+ '44444444-4444-4444-4444-444444444444',
+ 301,
+ '2024-12-16 02:10:32.960232',
+ '2025-12-16 02:10:32.960232',
+ 'c3.jpg',
+ 'ACTIVE',
+ '444555666',
+ '0444555666',
+ '202 Renter Blvd',
+ 'Room 301',
+ 'lucy.taylor@example.com',
+ 'One-year lease for room 301.',
+ '11111111-1111-1111-1111-111111111111',
+ 'Lucy',
+ 'Taylor');
+
+
+-- Insert data vào bảng bills
+INSERT INTO bills (id, room_id, billing_period, electricity_start_reading, electricity_end_reading, water_start_reading, water_end_reading, electricity_charge, water_charge, total_amount, notes, status, created_at, updated_at, billing_code) VALUES
+(1, 102, '2025-11-01 00:00:00+00', 90.00, 180.00, 45.00, 65.00, 135000.00, 30000.00, 165000.00, 'Aug 2025 bill Room 101 — paid.', 'PAID', '2025-10-28 17:03:52.780724+00', '2025-11-03 15:46:15.149566+00', 'HD000011'),
+(3, 202, '2025-11-06 00:00:00+00', 90.00, 180.00, 45.00, 65.00, 135000.00, 30000.00, 165000.00, 'Aug 2025 bill Room 101 — paid.', 'UNPAID', '2025-10-28 17:03:52.780724+00', '2025-10-29 14:22:43.37914+00', 'HD000003');
+
+-- Insert data vào bảng pricing_tiers
+INSERT INTO pricing_tiers (type, tier_limit, price_per_unit, tier_order)
+VALUES
+    ('ELECTRICITY', 100, 1984, 1),
+    ('ELECTRICITY', 200, 2050, 2),
+    ('ELECTRICITY', 400, 2380, 3),
+    ('ELECTRICITY', 800, 2998, 4),
+    ('ELECTRICITY', 9999999, 3350, 5);
+
+INSERT INTO pricing_tiers (type, tier_limit, price_per_unit, tier_order)
+VALUES
+    ('WATER', 24, 5485, 1),
+    ('WATER', 36, 10557, 2),
+    ('WATER', 48, 11779, 3),
+    ('WATER', 60, 13999, 4),
+    ('WATER', 9999999, 15999, 5);
+
+-- Insert data vào bảng assets
+INSERT INTO assets (asset_code, asset_name, asset_type, commissioning_date, created_at, is_common_asset, last_maintenance_date, status, room_id)
+VALUES
+('TS0001', 'Air Conditioner - Room 102', 'ELECTRICAL_EQUIPMENT', '2023-01-15 10:00:00+07', '2023-01-15 10:05:00+07', false, '2024-07-10 14:00:00+07', 'IN_USE', 102),
+('TS0002', 'Lobby Water Cooler', 'COMMON_UTILITIES', '2023-02-01 09:00:00+07', '2023-02-01 09:01:00+07', true, '2024-05-01 11:00:00+07', 'IN_USE', NULL),
+('TS0003', 'Bed Frame - Room 301', 'FURNITURE', '2023-03-10 14:00:00+07', '2023-03-10 14:00:00+07', false, NULL, 'IN_USE', 301),
+('TS0004', 'Hallway Camera - Floor 2', 'SECURITY', '2023-01-20 16:00:00+07', '2023-01-20 16:05:00+07', true, '2024-01-20 10:00:00+07', 'BROKEN', NULL),
+('TS0005', 'Old Desk - Room 101', 'FURNITURE', '2020-05-01 12:00:00+07', '2020-05-01 12:01:00+07', false, NULL, 'LIQUIDATED', 101),
+('TS0006', 'Mini Fridge - Room 405', 'ELECTRICAL_EQUIPMENT', '2023-05-05 13:00:00+07', '2023-05-05 13:02:00+07', false, NULL, 'IN_USE', 405);
+
