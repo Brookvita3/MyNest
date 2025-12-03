@@ -90,7 +90,7 @@ public class RoomService {
     }
 
     @Transactional
-    public Room deleteRoom(Integer roomId) {
+    public RoomDetailsDTO deleteRoom(Integer roomId) {
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(() -> new DataNotFound("room not found with roomId: " + roomId));
 
@@ -98,9 +98,19 @@ public class RoomService {
             throw new InvalidRequest("room is not ready for delete");
         }
 
+        // Map to DTO before deleting to avoid LazyInitializationException
+        RoomDetailsDTO deletedRoom = RoomDetailsDTO.builder()
+                .id(room.getId())
+                .floorId(room.getFloor() != null ? room.getFloor().getId() : null)
+                .area(room.getArea())
+                .status(room.getStatus())
+                .type(room.getType())
+                .price(room.getPrice())
+                .build();
+
         roomRepository.deleteById(roomId);
 
-        return room;
+        return deletedRoom;
     }
 
 
