@@ -1,6 +1,5 @@
 package software.project.apartment.entity;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -51,7 +50,7 @@ public class Contract {
     private String roomName;
     // private Integer roomPrice;
     // private String roomStatus;
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "room_id", nullable = false)
     private Room room;
 

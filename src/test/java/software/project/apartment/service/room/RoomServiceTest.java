@@ -81,8 +81,10 @@ public class RoomServiceTest {
                 .status(RoomStatus.AVAILABLE)
                 .type(RoomType.STANDARD)
                 .price(1000)
-                .contract(mockContract)
                 .build();
+
+        mockRoom.getContracts().add(mockContract);
+        mockContract.setRoom(mockRoom);
     }
 
     @DisplayName("Get rooms with filter - status filter")
@@ -148,7 +150,7 @@ public class RoomServiceTest {
                 .floorName("Tầng 2")
                 .build();
 
-        Contract mockContract = Contract.builder()
+        Contract testContract = Contract.builder()
                 .endDate(contractEndDate)
                 .user(User.builder()
                         .firstName("John")
@@ -156,25 +158,28 @@ public class RoomServiceTest {
                         .build())
                 .build();
 
-        Room mockRoom = Room.builder()
+        Room testRoom = Room.builder()
                 .id(1)
-                .area(30)
                 .floor(testFloor)
+                .area(30)
                 .status(RoomStatus.OCCUPIED)
                 .type(RoomType.STANDARD)
                 .price(1000)
-                .contract(mockContract)
                 .build();
 
-        mockContract.setRoom(mockRoom);
+        testRoom.getContracts().add(testContract);
+        testContract.setRoom(testRoom);
 
         RoomFilterParam filter = RoomFilterParam.builder()
                 .fromDate(fromDate)
                 .toDate(toDate)
                 .build();
 
+        when(contractRepository.findActiveOrPendingContractByRoomId(testRoom.getId()))
+                .thenReturn(Optional.of(testContract));
+
         when(roomRepository.findAll(ArgumentMatchers.<Specification<Room>>any()))
-                .thenReturn(Collections.singletonList(mockRoom));
+                .thenReturn(Collections.singletonList(testRoom));
 
         List<RoomWithRenterDTO> result = roomService.getRoomsWithFilter(filter);
 
@@ -225,8 +230,9 @@ public class RoomServiceTest {
                 .status(RoomStatus.AVAILABLE)
                 .type(RoomType.DELUXE)
                 .price(1200)
-                .contract(mockContract)
                 .build();
+
+        mockRoom2.getContracts().add(mockContract);
 
         when(roomRepository.findAll(ArgumentMatchers.<Specification<Room>>any()))
                 .thenReturn(List.of(mockRoom, mockRoom2));

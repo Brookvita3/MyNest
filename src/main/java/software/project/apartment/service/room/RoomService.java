@@ -1,6 +1,5 @@
 package software.project.apartment.service.room;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,7 +66,8 @@ public class RoomService {
 
         if (filter.getFromDate() != null || filter.getToDate() != null) {
             spec = spec.and((root, query, cb) -> {
-                Join<Room, Contract> contract = root.join("contract", JoinType.LEFT);
+                query.distinct(true);
+                Join<Room, Contract> contract = root.join("contracts", JoinType.LEFT);
                 List<Predicate> predicates = new ArrayList<>();
 
                 if (filter.getFromDate() != null) {
@@ -105,7 +105,7 @@ public class RoomService {
 
 
     private RoomWithRenterDTO mapToRoomWithRenterDTO(Room room) {
-        var contract = room.getContract();
+        var contract = getRepresentativeContract(room);
         String renterFullName = null;
         LocalDate dateExp = null;
         if (contract != null) {
@@ -132,7 +132,7 @@ public class RoomService {
         Room room = roomRepository.findById(id)
                 .orElseThrow(() -> new DataNotFound("Room not found with id: " + id));
 
-        Contract contract = room.getContract();
+        Contract contract = getRepresentativeContract(room);
 
         return RoomDetailsDTO.builder()
                         .id(room.getId())
@@ -222,4 +222,10 @@ public class RoomService {
                 .description(updatedRoom.getDescription())
                 .build();
     }
+
+    private Contract getRepresentativeContract(Room room) {
+        var contractOptional = contractRepository.findActiveOrPendingContractByRoomId(room.getId());
+        return contractOptional != null ? contractOptional.orElse(null) : null;
+    }
 }
+
