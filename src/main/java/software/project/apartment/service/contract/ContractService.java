@@ -145,7 +145,8 @@ public class ContractService implements IRegistrationService {
         if (room == null) {
             throw new DataNotFound("Hợp đồng không chứa thông tin phòng");
         }
-        if (room.getStatus() != RoomStatus.AVAILABLE) {
+        // Cho phép approve khi phòng đang AVAILABLE hoặc REQUESTED
+        if (room.getStatus() != RoomStatus.AVAILABLE && room.getStatus() != RoomStatus.REQUESTED) {
             throw new InvalidRequest("Phòng không còn sẵn sàng để phê duyệt hợp đồng");
         }
 
@@ -231,6 +232,20 @@ public class ContractService implements IRegistrationService {
 
         Contract contract = contractRepository.findActiveContractByRoomId(roomId)
                 .orElseThrow(() -> new DataNotFound("Không tìm thấy hợp đồng đang hiệu lực cho phòng: " + roomId));
+
+        return toCreateContractResponse(contract);
+    }
+
+    /**
+     * Lấy hợp đồng ACTIVE hoặc PENDING theo roomId - cho trang chi tiết phòng
+     */
+    public CreateContractResponse getContractByRoomId(Integer roomId) {
+        if (roomId == null) {
+            throw new InvalidRequest("Mã phòng không hợp lệ");
+        }
+
+        Contract contract = contractRepository.findActiveOrPendingContractByRoomId(roomId)
+                .orElseThrow(() -> new DataNotFound("Không tìm thấy hợp đồng cho phòng: " + roomId));
 
         return toCreateContractResponse(contract);
     }
