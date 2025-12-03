@@ -30,60 +30,73 @@ public class ContractController {
 
 	private final ContractService contractService;
 
-    @PostMapping("/renter/registration-forms")
-    public ResponseEntity<ResponseObject> submitRegistration(@RequestBody @Valid CreateContractRequest request) {
-	CreateContractResponse form = contractService.createContractRegistration(request);
+	@PostMapping("/renter/registration-forms")
+	public ResponseEntity<ResponseObject> submitRegistration(@RequestBody @Valid CreateContractRequest request) {
+		CreateContractResponse form = contractService.createContractRegistration(request);
 
-	return ResponseEntity.status(HttpStatus.CREATED)
-		.body(ResponseObject.builder()
-			.message("Tạo phiếu đăng ký và hợp đồng đang chờ duyệt thành công")
-			.data(form)
-			.build());
-    }
+		return ResponseEntity.status(HttpStatus.CREATED)
+				.body(ResponseObject.builder()
+						.message("Tạo phiếu đăng ký và hợp đồng đang chờ duyệt thành công")
+						.data(form)
+						.build());
+	}
 
-    @GetMapping("/landlord/registration-forms/list")
-    @PreAuthorize("hasRole('ROLE_LANDLORD')")
-    public ResponseEntity<ResponseObject> listRegistrationForms(@RequestParam(required = false) ContractStatus status) {
-	List<CreateContractResponse> forms = contractService.getContractRegistrations(status);
+	@GetMapping("/landlord/registration-forms/list")
+	@PreAuthorize("hasRole('ROLE_LANDLORD')")
+	public ResponseEntity<ResponseObject> listRegistrationForms(@RequestParam(required = false) ContractStatus status) {
+		List<CreateContractResponse> forms = contractService.getContractRegistrations(status);
 
-	return ResponseEntity.ok(ResponseObject.builder()
-		.message("Lấy danh sách hợp đồng thành công")
-		.data(forms)
-		.build());
-    }
+		return ResponseEntity.ok(ResponseObject.builder()
+				.message("Lấy danh sách hợp đồng thành công")
+				.data(forms)
+				.build());
+	}
 
-    @GetMapping("/landlord/registration-forms/detail")
-    @PreAuthorize("hasRole('RENTER') or hasRole('LANDLORD')")
-    public ResponseEntity<ResponseObject> getRegistrationDetail(@RequestParam UUID registrationId) {
+	@GetMapping("/landlord/registration-forms/detail")
+	@PreAuthorize("hasRole('RENTER') or hasRole('LANDLORD')")
+	public ResponseEntity<ResponseObject> getRegistrationDetail(@RequestParam UUID registrationId) {
 		CreateContractResponse form = contractService.getContractRegistrationDetail(registrationId);
 
-	return ResponseEntity.ok(ResponseObject.builder()
-		.message("Lấy chi tiết hợp đồng thành công")
-		.data(form)
-		.build());
-    }
+		return ResponseEntity.ok(ResponseObject.builder()
+				.message("Lấy chi tiết hợp đồng thành công")
+				.data(form)
+				.build());
+	}
 
-    @PutMapping("/landlord/registration-forms/approve")
-    @PreAuthorize("hasRole('ROLE_LANDLORD')")
-    public ResponseEntity<ResponseObject> approveRegistration(@RequestParam UUID registrationId) {
-	CreateContractResponse contract = contractService.approveContractRegistration(registrationId);
+	@PutMapping("/landlord/registration-forms/approve")
+	@PreAuthorize("hasRole('ROLE_LANDLORD')")
+	public ResponseEntity<ResponseObject> approveRegistration(@RequestParam UUID registrationId) {
+		CreateContractResponse contract = contractService.approveContractRegistration(registrationId);
 
-	return ResponseEntity.ok(ResponseObject.builder()
-		.message("Phê duyệt hợp đồng thành công")
-		.data(contract)
-		.build());
-    }
+		return ResponseEntity.ok(ResponseObject.builder()
+				.message("Phê duyệt hợp đồng thành công")
+				.data(contract)
+				.build());
+	}
 
-    @PutMapping("/landlord/registration-forms/reject")
-    @PreAuthorize("hasRole('ROLE_LANDLORD')")
-    public ResponseEntity<ResponseObject> rejectRegistration(@RequestParam UUID registrationId) {
-	CreateContractResponse contract = contractService.rejectContractRegistration(registrationId);
+	@PutMapping("/landlord/registration-forms/reject")
+	@PreAuthorize("hasRole('ROLE_LANDLORD')")
+	public ResponseEntity<ResponseObject> rejectRegistration(@RequestParam UUID registrationId) {
+		CreateContractResponse contract = contractService.rejectContractRegistration(registrationId);
 
-	return ResponseEntity.ok(ResponseObject.builder()
-		.message("Từ chối hợp đồng thành công")
-		.data(contract)
-		.build());
-    }
+		return ResponseEntity.ok(ResponseObject.builder()
+				.message("Từ chối hợp đồng thành công")
+				.data(contract)
+				.build());
+	}
 
-	
+	/**
+	 * Lấy hợp đồng ACTIVE theo roomId - cho trang chi tiết phòng
+	 */
+	@GetMapping("/landlord/room/{roomId}")
+	@PreAuthorize("hasRole('ROLE_LANDLORD')")
+	public ResponseEntity<ResponseObject> getActiveContractByRoomId(@PathVariable Integer roomId) {
+		CreateContractResponse contract = contractService.getActiveContractByRoomId(roomId);
+
+		return ResponseEntity.ok(ResponseObject.builder()
+				.message("Lấy hợp đồng theo phòng thành công")
+				.data(contract)
+				.build());
+	}
+
 }

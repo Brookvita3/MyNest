@@ -37,7 +37,6 @@ public class ContractService implements IRegistrationService {
     private final EmailService emailService;
     private final UserService userService;
 
-
     private static final int FULL_NAME_MAX_LENGTH = 100;
     private static final int PHONE_MAX_LENGTH = 15;
     private static final int ADDRESS_MAX_LENGTH = 100;
@@ -91,7 +90,7 @@ public class ContractService implements IRegistrationService {
                 throw new InvalidRequest("Email không được vượt quá 100 ký tự");
             }
             // Contract saved = contractRepository.save(contract);
-        
+
             // emailService.notifyContractCreations(saved);
             if (!EMAIL_PATTERN.matcher(normalizedEmail).matches()) {
                 throw new InvalidRequest("Email không đúng định dạng");
@@ -194,19 +193,19 @@ public class ContractService implements IRegistrationService {
         }
 
         return toCreateContractResponse(contractRepository.findById(registrationId)
-            .orElseThrow(() -> new DataNotFound("Không tìm thấy đăng ký hợp đồng với mã: " + registrationId)));
+                .orElseThrow(() -> new DataNotFound("Không tìm thấy đăng ký hợp đồng với mã: " + registrationId)));
     }
 
     @Override
-        public List<CreateContractResponse> getContractRegistrations(ContractStatus status) {
+    public List<CreateContractResponse> getContractRegistrations(ContractStatus status) {
         List<Contract> contracts = status == null
-            ? contractRepository.findAll()
-            : contractRepository.findByStatus(status);
+                ? contractRepository.findAll()
+                : contractRepository.findByStatus(status);
         return contracts.stream().map(this::toCreateContractResponse).toList();
     }
 
     @Override
-        public List<CreateContractResponse> getContractRegistrationsForCitizen(String citizenId) {
+    public List<CreateContractResponse> getContractRegistrationsForCitizen(String citizenId) {
         if (!StringUtils.hasText(citizenId)) {
             throw new InvalidRequest("CCCD không được bỏ trống");
         }
@@ -217,11 +216,24 @@ public class ContractService implements IRegistrationService {
         }
 
         return contractRepository.findByLesseeCitizenId(normalizedId)
-            .stream()
-            .map(this::toCreateContractResponse)
-            .toList();
+                .stream()
+                .map(this::toCreateContractResponse)
+                .toList();
     }
 
+    /**
+     * Lấy hợp đồng ACTIVE theo roomId
+     */
+    public CreateContractResponse getActiveContractByRoomId(Integer roomId) {
+        if (roomId == null) {
+            throw new InvalidRequest("Mã phòng không hợp lệ");
+        }
+
+        Contract contract = contractRepository.findActiveContractByRoomId(roomId)
+                .orElseThrow(() -> new DataNotFound("Không tìm thấy hợp đồng đang hiệu lực cho phòng: " + roomId));
+
+        return toCreateContractResponse(contract);
+    }
 
     @Override
     @Transactional
@@ -229,10 +241,11 @@ public class ContractService implements IRegistrationService {
         validateRegistrationForm(req);
 
         User landlord = userRepository.findFirstByRole(Role.LANDLORD)
-            .orElseThrow(() -> new UserNotFound("Không tìm thấy chủ trọ (LANDLORD) trong hệ thống"));
+                .orElseThrow(() -> new UserNotFound("Không tìm thấy chủ trọ (LANDLORD) trong hệ thống"));
 
-//        User user = userRepository.findById(req.getUserId())
-//            .orElseThrow(() -> new UserNotFound("User not found with ID: " + req.getUserId()));
+        // User user = userRepository.findById(req.getUserId())
+        // .orElseThrow(() -> new UserNotFound("User not found with ID: " +
+        // req.getUserId()));
 
         Room room = roomRepository.findById(req.getRoomId())
                 .orElseThrow(() -> new DataNotFound("Room not found with ID: " + req.getRoomId()));
@@ -253,7 +266,7 @@ public class ContractService implements IRegistrationService {
 
         // ====== Tạo hợp đồng ======
         Contract contract = Contract.builder()
-            .id(UUID.randomUUID())
+                .id(UUID.randomUUID())
 
                 // ====== Bên thuê ======
                 .lesseeFirstName(req.getLesseFirstName())
@@ -281,25 +294,23 @@ public class ContractService implements IRegistrationService {
         return toCreateContractResponse(saved);
     }
 
-
-
     private CreateContractResponse toCreateContractResponse(Contract contract) {
         return CreateContractResponse.builder()
-            .id(contract.getId())
-            .roomId(contract.getRoom() != null ? contract.getRoom().getId() : null)
-            .roomName(contract.getRoomName())
-            .startDate(contract.getStartDate())
-            .endDate(contract.getEndDate())
-            .lesseeFirstName(contract.getLesseeFirstName())
-            .lesseeLastName(contract.getLesseeLastName())
-            .lesseeCitizenId(contract.getLesseeCitizenId())
-            .lesseePhone(contract.getLesseePhone())
-            .lesseeAddress(contract.getLesseeAddress())
-            .email(contract.getEmail())
-            .note(contract.getNote())
-            .status(contract.getStatus())
-            .landlordId(contract.getLandlord() != null ? contract.getLandlord().getId() : null)
-            .build();
+                .id(contract.getId())
+                .roomId(contract.getRoom() != null ? contract.getRoom().getId() : null)
+                .roomName(contract.getRoomName())
+                .startDate(contract.getStartDate())
+                .endDate(contract.getEndDate())
+                .lesseeFirstName(contract.getLesseeFirstName())
+                .lesseeLastName(contract.getLesseeLastName())
+                .lesseeCitizenId(contract.getLesseeCitizenId())
+                .lesseePhone(contract.getLesseePhone())
+                .lesseeAddress(contract.getLesseeAddress())
+                .email(contract.getEmail())
+                .note(contract.getNote())
+                .status(contract.getStatus())
+                .landlordId(contract.getLandlord() != null ? contract.getLandlord().getId() : null)
+                .build();
     }
 
 }

@@ -14,14 +14,18 @@ import software.project.apartment.enums.ContractStatus;
 @Repository
 public interface ContractRepository extends JpaRepository<Contract, UUID> {
     boolean existsByRoom_Id(@NonNull Integer id);
-    
+
     @Query("SELECT c FROM Contract c WHERE c.room.id IN :roomIds AND c.endDate > CURRENT_TIMESTAMP")
     List<Contract> findActiveContractsByRoomIds(List<Integer> roomIds);
-    
+
     @Query("SELECT c FROM Contract c WHERE c.user.id = :userId AND c.endDate > CURRENT_TIMESTAMP")
     List<Contract> findActiveContractsByUserId(UUID userId);
 
     List<Contract> findByStatus(ContractStatus status);
 
     List<Contract> findByLesseeCitizenId(String citizenId);
+
+    // Lấy hợp đồng ACTIVE theo roomId
+    @Query("SELECT c FROM Contract c WHERE c.room.id = :roomId AND c.status = 'ACTIVE'")
+    java.util.Optional<Contract> findActiveContractByRoomId(Integer roomId);
 }
