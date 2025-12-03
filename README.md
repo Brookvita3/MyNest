@@ -156,6 +156,10 @@ Quy trình thanh toán trên hệ thống:
 
 Hệ thống sử dụng SMTP (Gmail) để gửi email trong trường hợp:
 
-* **Xác thực tài khoản:** Gửi mã OTP hoặc liên kết kích hoạt khi người dùng đăng ký tài khoản mới.
+* **Đăng ký phòng trọ:** 
+Người thuê gửi yêu cầu: Chủ trọ và người thuê nhận được email thông báo.
 
-Đảm bảo `spring.mail.username` và `spring.mail.password` (App Password) trong file `.env` là chính xác để chức năng này hoạt động.
+* **Chấp nhận phòng trọ**
+Chủ trọ accept trên hệ thống: Người thuê nhận được email đã accept với tài khoản và mật khẩu được gửi từ hệ thống
+
+Đảm bảo `spring.mail.username` và `spring.mail.password` (App Password) trong file `.env` là của chủ trọ để chức năng này hoạt đông chính xác.
