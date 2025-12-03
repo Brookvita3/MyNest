@@ -86,12 +86,12 @@ public class ContractController {
 	}
 
 	/**
-	 * Lấy hợp đồng ACTIVE theo roomId - cho trang chi tiết phòng
+	 * Lấy hợp đồng ACTIVE hoặc PENDING theo roomId - cho trang chi tiết phòng
 	 */
 	@GetMapping("/landlord/room/{roomId}")
 	@PreAuthorize("hasRole('ROLE_LANDLORD')")
-	public ResponseEntity<ResponseObject> getActiveContractByRoomId(@PathVariable Integer roomId) {
-		CreateContractResponse contract = contractService.getActiveContractByRoomId(roomId);
+	public ResponseEntity<ResponseObject> getContractByRoomId(@PathVariable Integer roomId) {
+		CreateContractResponse contract = contractService.getContractByRoomId(roomId);
 
 		return ResponseEntity.ok(ResponseObject.builder()
 				.message("Lấy hợp đồng theo phòng thành công")

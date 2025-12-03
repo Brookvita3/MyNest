@@ -28,4 +28,12 @@ public interface ContractRepository extends JpaRepository<Contract, UUID> {
     // Lấy hợp đồng ACTIVE theo roomId
     @Query("SELECT c FROM Contract c WHERE c.room.id = :roomId AND c.status = 'ACTIVE'")
     java.util.Optional<Contract> findActiveContractByRoomId(Integer roomId);
+
+    // Lấy hợp đồng PENDING theo roomId (cho phòng đang chờ duyệt)
+    @Query("SELECT c FROM Contract c WHERE c.room.id = :roomId AND c.status = 'PENDING'")
+    java.util.Optional<Contract> findPendingContractByRoomId(Integer roomId);
+
+    // Lấy hợp đồng ACTIVE hoặc PENDING theo roomId
+    @Query("SELECT c FROM Contract c WHERE c.room.id = :roomId AND c.status IN ('ACTIVE', 'PENDING')")
+    java.util.Optional<Contract> findActiveOrPendingContractByRoomId(Integer roomId);
 }
